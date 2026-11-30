@@ -220,6 +220,7 @@ details summary{cursor:pointer;font-weight:600;padding:4px 0}
 .ic::before{content:"";display:inline-block;flex:none;width:1.15em;height:1.15em;margin-right:.45em;vertical-align:-.2em;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
 .i-eye{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2%2012s3.5-7%2010-7%2010%207%2010%207-3.5%207-10%207S2%2012%202%2012z%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223%22%2F%3E%3C%2Fsvg%3E")}
 .i-cam{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%208h3l2-3h6l2%203h3a1%201%200%200%201%201%201v10a1%201%200%200%201-1%201H4a1%201%200%200%201-1-1V9a1%201%200%200%201%201-1z%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2213.5%22%20r%3D%223.5%22%2F%3E%3C%2Fsvg%3E")}
+.i-share{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203v12M8%207l4-4%204%204M6%2011H5a1%201%200%200%200-1%201v8a1%201%200%200%200%201%201h14a1%201%200%200%200%201-1v-8a1%201%200%200%200-1-1h-1%22%2F%3E%3C%2Fsvg%3E")}
 .i-print{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M7%209V3h10v6M7%2017H5a2%202%200%200%201-2-2v-4a2%202%200%200%201%202-2h14a2%202%200%200%201%202%202v4a2%202%200%200%201-2%202h-2M7%2014h10v7H7z%22%2F%3E%3C%2Fsvg%3E")}
 .i-dl{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%204v11M7%2010l5%205%205-5M5%2020h14%22%2F%3E%3C%2Fsvg%3E")}
 .i-save{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%203h11l3%203v13a2%202%200%200%201-2%202H5a2%202%200%200%201-2-2V5a2%202%200%200%201%202-2z%22%2F%3E%3Cpath%20d%3D%22M7%203v5h8V3M7%2021v-7h10v7%22%2F%3E%3C%2Fsvg%3E")}
@@ -1075,7 +1076,7 @@ async function printDoc(build){
   try{const file=new File([r.doc.output("blob")],r.name,{type:"application/pdf"});
     if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:r.name});return}
   }catch(e){if(e&&e.name==="AbortError")return}
-  await deliver(r.doc,r.name,"PDF prêt : dans le menu de partage, choisis l'appli Canon pour imprimer")}
+  await deliver(r.doc,r.name,"PDF prêt : choisis Canon pour imprimer, Mail pour l'envoyer ou « Enregistrer dans Fichiers »")}
 $("wPrint").onclick=()=>printDoc(()=>weekDoc());
 /* sauvegarde du PDF de la semaine sur le téléphone, pour en garder une trace */
 $("wSave").onclick=async()=>{if(!needLib())return;const r=weekDoc();if(!r)return;
@@ -1522,11 +1523,10 @@ function renderTimeline(){const box=$("dayTl");if(!box)return;const dd=dayDoc(se
 
 /* ---------- barre d'actions, confirmations animées, transitions ---------- */
 const ABAR={
-  H:[["eye","Aperçu","wView"],["print","Imprimer","wPrint"],["mail","Mail","wMail"],["save","Sauvegarde","wSave"]],
-  F:[["cam","Ticket","scanInput",1],["eye","Aperçu","mView"],["print","Imprimer","mPrint"],["mail","Mail","mMail"]],
-  OL:[["cam","Photo recto","otScan",1],["plus","Nouvelle fiche","otNew"]],
-  OD:[["eye","Aperçu","oView"],["print","Imprimer","oPrint",1],["mail","Mail","oMail"]]};
-function renderBar(){const bar=$("abar");const key=view==="H"?"H":view==="F"?"F":view==="O"?(otCur?"OD":"OL"):null;
+  H:[["eye","Aperçu","wView"],["share","Partager","wPrint",1]],
+  F:[["eye","Aperçu","mView"],["share","Partager","mPrint",1]],
+  OD:[["eye","Aperçu","oView"],["share","Partager","oPrint",1]]};
+function renderBar(){const bar=$("abar");const key=view==="H"?"H":view==="F"?"F":view==="O"&&otCur?"OD":null;
   bar.hidden=!key;document.body.classList.toggle("has-bar",!!key);if(!key)return;
   if(bar.dataset.k===key)return;bar.dataset.k=key;
   $("abarIn").innerHTML=ABAR[key].map(([i,t,id,m])=>`<button type="button" class="ic i-${i}${m?" main":""}" data-el="${id}">${t}</button>`).join("");

@@ -492,3 +492,45 @@ test("profil : plus de case adresse mail, l'ancienne adresse est effacée, et le
   await expect(page.locator("#vProfil")).toBeHidden();
   expect(erreurs).toEqual([]);
 });
+
+test("barre du bas : seulement « Aperçu » et « Partager », et « Partager » fabrique le PDF (heures, frais, fiche OT)", async ({ page }) => {
+  const erreurs = await ouvrir(page, nouveauCompte());
+  const barre = page.locator("#abarIn button");
+  // heures : une journée fictive
+  await saisirIntervention(page, "GAEC DU TEST");
+  await expect(barre).toHaveText(["Aperçu", "Partager"]);
+  await barre.filter({ hasText: "Partager" }).click();
+  // frais : un ticket fictif (forfait repas), plus de bouton « Ticket » en bas mais toujours le gros cadre en haut
+  await page.click("#tabF");
+  await expect(barre).toHaveText(["Aperçu", "Partager"]);
+  await expect(page.locator("#scanBox")).toBeVisible();
+  await page.click("#addForfait");
+  await page.click("#eSave");
+  await barre.filter({ hasText: "Partager" }).click();
+  // fiche OT fictive
+  await page.click("#tabO");
+  await page.fill("#otNew", "62618");
+  await page.click("#otNewBtn");
+  await expect(barre).toHaveText(["Aperçu", "Partager"]);
+  await barre.filter({ hasText: "Partager" }).click();
+  await expect.poll(() => page.evaluate(() => window.__pdfs.length)).toBe(3);
+  const pdfs = await page.evaluate(() => window.__pdfs);
+  expect(pdfs.map(p => p.filename)).toEqual(["Heures_S11_2026.pdf", "Note_de_frais_03_2026.pdf", "Fiche_OT_62618.pdf"]);
+  for (const p of pdfs) { expect(p.debut).toBe("%PDF"); expect(p.taille).toBeGreaterThan(2000); }
+  expect(erreurs).toEqual([]);
+});
+
+test("OT : pas de barre en bas sur la liste des fiches, Aperçu + Partager sur une fiche ouverte", async ({ page }) => {
+  const erreurs = await ouvrir(page, nouveauCompte());
+  await page.click("#tabO");
+  await expect(page.locator("#abar")).toBeHidden();
+  await page.fill("#otNew", "62618");
+  await page.click("#otNewBtn");
+  await expect(page.locator("#abar")).toBeVisible();
+  await expect(page.locator("#abarIn button")).toHaveText(["Aperçu", "Partager"]);
+  await page.click("#otBack");
+  await expect(page.locator("#abar")).toBeHidden();
+  await page.click("#tabH");
+  await expect(page.locator("#abarIn button")).toHaveText(["Aperçu", "Partager"]);
+  expect(erreurs).toEqual([]);
+});
