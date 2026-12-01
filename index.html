@@ -729,8 +729,21 @@ $("mSave").onclick=()=>{const s=toMin($("mStart").value),e=toMin($("mEnd").value
   const dd=structuredClone(dayDoc(selDay));dd.tasks=dd.tasks||[];
   dd.midi={start:$("mStart").value,end:$("mEnd").value};put("j_"+selDay,dd);closeMidi();toast("Pause midi enregistrée")};
 $("mDel").onclick=()=>{const dd=structuredClone(dayDoc(selDay));dd.tasks=dd.tasks||[];dd.midi=null;put("j_"+selDay,dd);closeMidi()};
+/* chevauchement : une intervention qui empiète sur une autre déjà saisie est découpée autour d'elle.
+   Les interventions déjà saisies ne bougent pas ; la nouvelle garde seulement les créneaux libres. */
+const hm=m=>pad(Math.floor(m/60))+":"+pad(m%60);
+function cutAround(t,others){let parts=[[toMin(t.start),toMin(t.end)]];const by=[];
+  others.forEach(o=>{const a=toMin(o.start),b=toMin(o.end);if(a==null||b==null||b<=a)return;
+    if(!parts.some(([x,y])=>a<y&&b>x))return;
+    const lb=o.ot?"l'OT "+o.ot:(o.client?String(o.client).split("\n")[0]:"une autre intervention");if(!by.includes(lb))by.push(lb);
+    parts=parts.flatMap(([x,y])=>a>=y||b<=x?[[x,y]]:[[x,Math.min(a,y)],[Math.max(b,x),y]].filter(([u,v])=>v>u))});
+  return {parts,by}}
+const otherTasks=()=>(dayDoc(selDay).tasks||[]).filter(x=>!editTask||x.id!==editTask.id);
 function calcTask(){const t={start:$("tStart").value,end:$("tEnd").value},m=midiOf(selDay),d=taskDur(t,m),o=midiOverlap(t,m),tr=+$("tTraj").value||0;
-  $("tCalc").textContent=d?"Temps total : "+fmtH(d)+(o?` (pause midi déduite : ${fmtH(o)})`:"")+(tr?` · dont trajet ${fmtH(tr)}`:""):""}
+  $("tCalc").textContent=d?"Temps total : "+fmtH(d)+(o?` (pause midi déduite : ${fmtH(o)})`:"")+(tr?` · dont trajet ${fmtH(tr)}`:""):"";
+  // aperçu du découpage si le créneau chevauche une intervention déjà saisie
+  if(d){const c=cutAround(t,otherTasks());if(c.by.length){const tot=c.parts.reduce((a,[x,y])=>a+taskDur({start:hm(x),end:hm(y)},m),0);
+    $("tCalc").textContent=c.parts.length?`Chevauche ${c.by.join(" et ")} : sera enregistrée en ${c.parts.map(([x,y])=>fmtH(x)+"–"+fmtH(y)).join(" + ")}, soit ${fmtH(tot)}`+(tr?` · dont trajet ${fmtH(tr)}`:""):`Ce créneau est déjà entièrement pris par ${c.by.join(" et ")}.`}}}
 ["tStart","tEnd"].forEach(i=>$(i).addEventListener("input",calcTask));
 /* temps de trajet : rangé dans la fiche OT (par jour), comme quand on le saisit depuis l'onglet Fiches OT */
 function trajOf(ot,day){const n=otNorm(ot);const o=n?docs.get("ot_"+n):null;return +(o&&o.trajet&&o.trajet[day])||0}
@@ -747,10 +760,15 @@ $("tSave").onclick=()=>{
   const dd=structuredClone(dayDoc(selDay));dd.tasks=dd.tasks||[];
   const t={id:editTask?.id||Date.now().toString(36),start:$("tStart").value,end:$("tEnd").value,ot:$("tOt").value.trim(),mat:$("tMat").value.trim(),client:$("tClient").value.replace(/[ \t]+\n/g,"\n").replace(/\n{2,}/g,"\n").trim()};
   if(+$("tTraj").value&&!otNorm(t.ot)){$("tErr").textContent="Indique le n° d'OT pour enregistrer le temps de trajet.";$("tErr").hidden=false;return}
-  const i=dd.tasks.findIndex(x=>x.id===t.id);const old=i>=0?dd.tasks[i]:null;if(i>=0)dd.tasks[i]=t;else dd.tasks.push(t);
+  // découpage autour des interventions déjà saisies (pas de chevauchement, pas d'heures comptées deux fois)
+  const cut=cutAround(t,dd.tasks.filter(x=>x.id!==t.id));
+  if(!cut.parts.length){$("tErr").textContent=`Ce créneau est déjà entièrement pris par ${cut.by.join(" et ")}.`;$("tErr").hidden=false;return}
+  const pieces=cut.parts.map(([a,b],k)=>({...t,id:k?t.id+"-"+(Date.now()+k).toString(36):t.id,start:hm(a),end:hm(b)}));
+  const coupe=cut.by.length?` · coupée autour de ${cut.by.join(" et ")} : ${pieces.map(x=>fmtH(toMin(x.start))+"–"+fmtH(toMin(x.end))).join(" + ")}`:"";
+  const i=dd.tasks.findIndex(x=>x.id===t.id);const old=i>=0?dd.tasks[i]:null;if(i>=0)dd.tasks.splice(i,1,...pieces);else dd.tasks.push(...pieces);
   // du temps en plus sur une OT « prête à imprimer » : elle n'est pas clôturée, on la remet dans « À rédiger »
-  const md=midiOf(selDay),plus=!old||otNorm(old.ot)!==otNorm(t.ot)||taskDur(t,md)>taskDur(old,md);
-  put("j_"+selDay,dd);trajSave(t);const ro=plus&&!isAtelier(t)?otReopen([t.ot]):[];closeTask();toast("Intervention enregistrée"+(ro.length?` · OT ${ro.join(", ")} remis dans « À rédiger »`:""));
+  const md=midiOf(selDay),plus=!old||otNorm(old.ot)!==otNorm(t.ot)||pieces.reduce((a,x)=>a+taskDur(x,md),0)>taskDur(old,md);
+  put("j_"+selDay,dd);trajSave(t);const ro=plus&&!isAtelier(t)?otReopen([t.ot]):[];closeTask();toast("Intervention enregistrée"+coupe+(ro.length?` · OT ${ro.join(", ")} remis dans « À rédiger »`:""));
 };
 $("tDel").onclick=()=>{if(!editTask)return;if($("tDel").dataset.c!=="1"){$("tDel").dataset.c="1";$("tDel").textContent="Confirmer ?";setTimeout(()=>{$("tDel").dataset.c="";$("tDel").textContent="Supprimer"},3000);return}
   const dd=structuredClone(dayDoc(selDay));dd.tasks=(dd.tasks||[]).filter(x=>x.id!==editTask.id);put("j_"+selDay,dd);$("tDel").dataset.c="";$("tDel").textContent="Supprimer";closeTask()};

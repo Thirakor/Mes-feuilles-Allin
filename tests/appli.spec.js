@@ -100,6 +100,32 @@ test("heures : une intervention saisie est enregistrée et retrouvée", async ({
   await expect(page.locator("#tasks")).toContainText("GAEC DU TEST");
 });
 
+test("heures : une intervention qui chevauche une autre est découpée autour d'elle, sans heures comptées deux fois", async ({ page }) => {
+  const compte = nouveauCompte();
+  await ouvrir(page, compte);
+  const saisir = async (debut, fin, ot) => {
+    await page.click("#addTask");
+    await page.selectOption("#tStart", debut);
+    await page.selectOption("#tEnd", fin);
+    await page.fill("#tOt", ot);
+    await page.fill("#tClient", "Client " + ot);
+  };
+  await saisir("10:30", "11:00", "111");
+  await page.click("#tSave");
+  await page.clock.setFixedTime(new Date("2026-03-10T09:05:00+01:00")); // l'horloge du test est figée : on l'avance pour que la 2e intervention ait son propre identifiant
+  await saisir("08:15", "12:15", "222");
+  await expect(page.locator("#tCalc")).toContainText("Chevauche l'OT 111");
+  await page.click("#tSave");
+  const taches = compte.docs.get("j_2026-03-10").tasks.map(t => `${t.ot} ${t.start}-${t.end}`).sort();
+  expect(taches).toEqual(["111 10:30-11:00", "222 08:15-10:30", "222 11:00-12:15"]);
+  await expect(page.locator("#dTotal")).toContainText("3h45"); // 0h30 + 2h15 + 1h00 (pause midi 12h-13h déduite)
+  // un créneau déjà entièrement pris est refusé
+  await saisir("10:30", "11:00", "333");
+  await page.click("#tSave");
+  await expect(page.locator("#tErr")).toContainText("entièrement pris");
+  expect(compte.docs.get("j_2026-03-10").tasks).toHaveLength(3);
+});
+
 test("heures : une fin avant le début est refusée", async ({ page }) => {
   const compte = nouveauCompte();
   await ouvrir(page, compte);
