@@ -1145,9 +1145,25 @@ const OT_PURGE_J=21;
 // dernière fois qu'on a touché à la fiche : modification, PDF, ou heures saisies sur ce n° d'OT
 function otTouched(x){return [x.o?.modif,x.o?.printed,x.days.length?x.days[x.days.length-1].date:""].filter(Boolean).sort().pop()||""}
 function otPurgeDate(x){const t=otTouched(x);if(!t)return null;const d=parseIso(t);d.setDate(d.getDate()+OT_PURGE_J);return d}
+/* OT atelier : un n° par mois. Le 1er du mois suivant, il quitte « Mes OT » (les heures restent sur la feuille d'heures) */
+function atelierNums(){const L={};
+  for(const [k,v] of docs){if(k.startsWith("j_"))(v.tasks||[]).forEach(t=>{const n=otNorm(t.ot);if(n&&/atelier/i.test(t.client||""))L[n]=1});
+    if(k.startsWith("ot_")&&/atelier/i.test((v&&v.client)||""))L[k.slice(3)]=1}
+  return Object.keys(L)}
+function otAtelierPurge(P,now){const mois=now.slice(0,7);let n=0;
+  atelierNums().forEach(num=>{if(num===otCur)return;const days=otDays(num),o=docs.get("ot_"+num);
+    const last=days.length?days[days.length-1].date:(o&&(o.modif||o.created))||"";
+    if(!last||last.slice(0,7)>=mois)return; // OT atelier du mois en cours : il reste affiché
+    if(!o&&P[num]&&P[num]>last)return; // déjà retiré
+    if(o)del("ot_"+num);P[num]=now;n++});
+  return n}
 function otPurge(){try{const now=iso(new Date());const P={...(docs.get("otpurge")||{})};let n=0;
   otAll().forEach(x=>{if(otStatus(x)!=="imprimee"||x.n===otCur)return;const d=otPurgeDate(x);if(d&&iso(d)<=now){del("ot_"+x.n);P[x.n]=now;n++}});
-  if(n){put("otpurge",P);toast(`${n} fiche${n>1?"s":""} terminée${n>1?"s":""} supprimée${n>1?"s":""} (plus de 3 semaines sans modification, heures gardées)`)}}catch(e){}}
+  const na=otAtelierPurge(P,now);
+  if(n||na){put("otpurge",P);const m=[];
+    if(na)m.push(`${na} OT atelier du mois passé retiré${na>1?"s":""}`);
+    if(n)m.push(`${n} fiche${n>1?"s":""} terminée${n>1?"s":""} supprimée${n>1?"s":""} (plus de 3 semaines sans modification)`);
+    toast(m.join(" · ")+" · heures gardées")}}catch(e){}}
 // classement : statut (à rédiger → prête → imprimée), recherche, regroupement par semaine du dernier jour travaillé
 let otFilter="afaire";try{otFilter=localStorage.getItem("vallin-otf")||"afaire"}catch(e){}
 function otStatus(x){if(x.o&&x.o.printed)return "imprimee";if(x.o&&x.o.rouvert)return "rediger";return x.o&&(x.o.travaux||"").trim()?"prete":"rediger"}

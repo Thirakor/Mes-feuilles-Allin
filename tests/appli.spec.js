@@ -200,6 +200,25 @@ test("OT : une fiche terminée sans modification depuis 3 semaines est supprimé
   expect(erreurs).toEqual([]);
 });
 
+test("OT atelier : le 1er du mois suivant, l'OT atelier du mois passé quitte « Mes OT », les heures restent", async ({ page }) => {
+  const compte = nouveauCompte(); // on est le 10 mars 2026
+  compte.docs.set("j_2026-02-26", { tasks: [{ start: "08:00", end: "10:00", ot: "700", client: "Atelier" }, { start: "10:00", end: "11:00", ot: "200", client: "EARL CLIENT" }], hs: [] });
+  compte.docs.set("j_2026-02-27", { tasks: [{ start: "08:00", end: "09:00", ot: "700", client: "Allin" }], hs: [] }); // même n°, sans le mot atelier
+  compte.docs.set("ot_700", { num: "700", client: "Atelier", created: "2026-02-02" });
+  compte.docs.set("j_2026-03-02", { tasks: [{ start: "08:00", end: "10:00", ot: "750", client: "Atelier" }], hs: [] }); // OT atelier du mois en cours
+  const erreurs = await ouvrir(page, compte);
+  await expect(page.locator("#toast")).toContainText("1 OT atelier du mois passé retiré");
+  expect(compte.docs.has("ot_700")).toBe(false);
+  expect(compte.docs.get("j_2026-02-26").tasks.length).toBe(2); // les heures sont gardées
+  expect(compte.docs.get("otpurge")).toEqual({ "700": "2026-03-10" });
+  await page.click("#tabO");
+  await page.click("#fcT"); // filtre « toutes »
+  const liste = page.locator("#otList");
+  await expect(liste).not.toContainText("OT : 700");
+  await expect(liste).toContainText("OT : 200");
+  expect(erreurs).toEqual([]);
+});
+
 test("PDF : feuilles de la semaine, note de frais et fiche OT sont produites", async ({ page }) => {
   await ouvrir(page, nouveauCompte());
   await saisirIntervention(page, "GAEC DU TEST");
