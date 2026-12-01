@@ -219,6 +219,30 @@ test("OT atelier : le 1er du mois suivant, l'OT atelier du mois passé quitte «
   expect(erreurs).toEqual([]);
 });
 
+test("OT : une fiche supprimée à la main ne revient pas, sauf si on remet des heures un autre jour", async ({ page }) => {
+  const compte = nouveauCompte(); // on est le 10 mars 2026
+  compte.docs.set("j_2026-03-10", { tasks: [{ id: "a", start: "08:00", end: "10:00", ot: "62618", client: "GAEC DU TEST" }], hs: [] }); // heures du jour
+  compte.docs.set("ot_62618", { num: "62618", client: "GAEC DU TEST", panne: "Fuite" });
+  const erreurs = await ouvrir(page, compte);
+  await page.click("#tabO");
+  await page.click("#fcT"); // filtre « toutes »
+  const liste = page.locator("#otList");
+  await page.locator('#otList .task[data-n="62618"]').click();
+  await page.click("#oDel");
+  await page.click("#oDel"); // « Confirmer la suppression ? »
+  await expect(page.locator("#toast")).toContainText("Fiche supprimée");
+  await expect(liste).not.toContainText("62618"); // ne revient pas à cause des heures
+  expect(compte.docs.has("ot_62618")).toBe(false);
+  expect(compte.docs.get("j_2026-03-10").tasks.length).toBe(1); // les heures sont gardées
+  expect(compte.docs.get("otpurge")).toEqual({ "62618": "2026-03-10" });
+  await page.reload();
+  await expect(page.locator("#syncInfo")).toContainText("Enregistré dans ton compte");
+  await page.click("#tabO");
+  await page.click("#fcT");
+  await expect(liste).not.toContainText("62618"); // toujours partie après rechargement
+  expect(erreurs).toEqual([]);
+});
+
 test("PDF : feuilles de la semaine, note de frais et fiche OT sont produites", async ({ page }) => {
   await ouvrir(page, nouveauCompte());
   await saisirIntervention(page, "GAEC DU TEST");

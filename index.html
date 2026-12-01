@@ -1138,8 +1138,8 @@ function otAll(){const set=new Map();
   for(const [k,v] of docs){if(k.startsWith("ot_"))set.set(k.slice(3),v);if(k.startsWith("j_"))(v.tasks||[]).forEach(t=>{const n=otNorm(t.ot);if(n&&!set.has(n)&&!isAtelier(t))set.set(n,null)})}
   const P=docs.get("otpurge")||{};
   return [...set].map(([n,o])=>{const days=otDays(n);return {n,o,days,last:days.length?days[days.length-1].date:(o?.created||""),client:otFixClient(o?.client,n),tot:days.reduce((a,d)=>a+d.min,0)}})
-    // OT supprimée automatiquement : elle ne revient que si de nouvelles heures sont saisies après la suppression
-    .filter(x=>x.o||!P[x.n]||x.last>=P[x.n]).sort((a,b)=>b.last.localeCompare(a.last))}
+    // OT supprimée (à la main ou automatiquement) : elle ne revient que si des heures sont saisies un jour après la suppression
+    .filter(x=>x.o||!P[x.n]||x.last>P[x.n]).sort((a,b)=>b.last.localeCompare(a.last))}
 /* nettoyage : une fiche « Terminée » sans aucune modification depuis 21 jours est supprimée (les heures sont gardées) */
 const OT_PURGE_J=21;
 // dernière fois qu'on a touché à la fiche : modification, PDF, ou heures saisies sur ce n° d'OT
@@ -1262,7 +1262,7 @@ function syncOverlay(){$("oOverlayHint").textContent=$("oOverlay").checked?"Mets
 function saveOverlay(){const p={...profil(),otOverlay:$("oOverlay").checked};put("profil",p)}
 $("oOverlay").onchange=()=>{syncOverlay();saveOverlay()};
 $("oDel").onclick=()=>{const b=$("oDel");if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Confirmer la suppression ?";setTimeout(()=>{b.dataset.c="";b.textContent="Supprimer cette fiche"},3000);return}
-  b.dataset.c="";b.textContent="Supprimer cette fiche";clearTimeout(otTimer);del("ot_"+otCur);otCur=null;$("otDetail").hidden=true;$("otListView").hidden=false;renderOT();toast("Fiche supprimée (tes heures sont gardées)")};
+  b.dataset.c="";b.textContent="Supprimer cette fiche";clearTimeout(otTimer);del("ot_"+otCur);const P={...(docs.get("otpurge")||{})};P[otCur]=iso(new Date());put("otpurge",P);otCur=null;$("otDetail").hidden=true;$("otListView").hidden=false;renderOT();toast("Fiche supprimée (tes heures sont gardées)")};
 
 /* lecture du recto par Claude */
 async function otScanFile(file,btnTxt){
