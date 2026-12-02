@@ -1,14 +1,21 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Mes feuilles Allin</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" sizes="180x180" href="https://thirakor.github.io/Mes-feuilles-Allin/icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="https://thirakor.github.io/Mes-feuilles-Allin/icons/icon-192.png"><meta name="theme-color" content="#17201b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Mes feuilles"></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* polices embarquées : rien n'est demandé à Google, et tout marche hors ligne dès la 1re ouverture */
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-style:normal;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-style:normal;font-display:swap;src:url(fonts/barlow-condensed-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:500;font-style:normal;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-style:normal;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}
+</style>
 <script src="lib/jspdf-2.5.1.umd.min.js"></script>
 <style>
 /* Layout: one-column phone tool, sticky header with two big tabs (Heures / Frais), cards only for the day sheet and the ticket form */
 /* Identité Allin : rouge du logo pour l'action, bleu ardoise pour la structure, gris légèrement bleutés */
 :root{
   --head-bg:#1d2b38; --head-fg:#f2f5f8; --head-muted:#a8b6c4; --head-track:#2a3a49; --head-line:#1d2b38;
-  --bg:#f3f5f7; --surface:#ffffff; --ink:#1a2530; --muted:#5b6977; --line:#d6dce2;
+  --bg:#eceff2; --surface:#ffffff; --ink:#1a2530; --muted:#5b6977; --line:#d6dce2;
   --red:#c2312a; --red-soft:#f8e3e1; --slate:#3c5a73; --slate-soft:#e2e9ef; --ok:#2f7a52; --ok-soft:#e0efe6;
   --green:var(--red); --green-soft:var(--red-soft); --rose:var(--red); --rose-soft:var(--red-soft); --blue:var(--slate); --blue-soft:var(--slate-soft);
   --grey-band:#e9edf1; --danger:#b3261e;
@@ -216,6 +223,47 @@ details summary{cursor:pointer;font-weight:600;padding:4px 0}
 .tl-gap{font-size:12px;color:var(--red)}
 @media (prefers-reduced-motion:reduce){.sb-bar i{transition:none}}
 
+/* ===== Design « tableau de bord » =====
+   Une seule pièce forte : le bloc de la semaine (total + histogramme des jours).
+   Tout le reste reste calme : feuilles blanches à plat, filets fins, chiffres en Barlow Condensed. */
+:root{--panel:#1b242c;--panel-2:#232e38;--panel-line:#33414d;--panel-fg:#eef2f5;--panel-muted:#93a3b1;--win:#0b1014}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--panel:#0c1217;--panel-2:#18212a;--panel-line:#26323d}}
+:root[data-theme="dark"]{--panel:#0c1217;--panel-2:#18212a;--panel-line:#26323d}
+.panel{background:var(--panel);color:var(--panel-fg);border-radius:18px;padding:12px 12px 14px;display:flex;flex-direction:column;gap:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.panel .nav h2{color:var(--panel-fg);font-size:22px}
+.panel .nav .lbl small{color:var(--panel-muted)}
+.panel .icon-btn{background:var(--panel-2);border-color:var(--panel-line);color:var(--panel-fg);width:42px;height:42px}
+.panel .today-btn{background:rgba(255,255,255,.1);color:var(--panel-fg)}
+.sumbar{display:block}
+.wk-tot{margin:0;text-align:center;line-height:1}
+.wk-tot b{font:700 44px/1 var(--display);color:var(--panel-fg);font-variant-numeric:tabular-nums}
+.wk-tot span{font-size:15px;color:var(--panel-muted)}
+/* jours = histogramme de la semaine (barre pleine = 10h) */
+.days{gap:4px;border-top:1px solid var(--panel-line);padding-top:12px}
+.day{background:none;border:0;color:var(--panel-fg);padding:4px 0 2px;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:1px}
+.day b{font-size:15px;font-weight:600;color:var(--panel-muted)}
+.day span{font-size:13px;color:var(--panel-muted)}
+.day i.mb{order:-1;position:relative;width:22px;height:58px;margin:0 0 6px;border-radius:5px;background:var(--panel-2);display:flex;align-items:flex-end;overflow:hidden}
+.day i.mb u{width:100%;background:#7f9cb4;border-radius:5px 5px 0 0;transition:height .35s ease}
+.day em.hv{font-style:normal;font:600 13px/1.2 var(--display);color:var(--panel-fg);font-variant-numeric:tabular-nums;margin-top:2px}
+.day.sel{background:var(--panel-2);box-shadow:inset 0 0 0 1px var(--panel-line)}
+.day.sel b,.day.sel span{color:var(--panel-fg)}
+.day.sel i.mb{background-color:var(--win)}
+.day.sel i.mb u{background:var(--red)}
+.day.fer{background:none;border:0}.day.fer.sel{background:var(--panel-2)}
+.day.fer i.mb{background-color:transparent;box-shadow:inset 0 0 0 1px var(--panel-line)}
+.day .fl{color:var(--panel-muted)}
+@media (prefers-reduced-motion:reduce){.day i.mb u{transition:none}}
+/* feuilles du jour : à plat, sans cadre */
+.card{border:0;border-radius:16px;box-shadow:0 1px 0 var(--line)}
+#dTitle{font-size:22px}
+.task .t{font:600 19px/1.1 var(--display)}
+.task .t small{font:400 14px/1.2 var(--body)}
+.task .d{font-size:20px;color:var(--ink)}
+.total{border-top:0;background:var(--bg);margin:0 -14px;padding:12px 14px;align-items:center}
+.total span{font-weight:600}
+.total b{font-size:30px}
+.sumtiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 /* icônes (dessinées en traits, couleur du texte) */
 .ic::before{content:"";display:inline-block;flex:none;width:1.15em;height:1.15em;margin-right:.45em;vertical-align:-.2em;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
 .i-eye{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2%2012s3.5-7%2010-7%2010%207%2010%207-3.5%207-10%207S2%2012%202%2012z%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223%22%2F%3E%3C%2Fsvg%3E")}
@@ -303,13 +351,16 @@ main section:not([hidden]){animation:fadeUp .22s ease}
 <!-- HEURES -->
 <section id="vHeures">
   <div style="display:flex;flex-direction:column;gap:12px">
-    <div class="sumbar" id="sumBar"></div>
+    <div class="panel">
     <div class="nav">
       <button class="icon-btn" id="wPrev" type="button" aria-label="Semaine précédente">‹</button>
       <div class="lbl"><h2 id="wTitle">Semaine</h2><small id="wRange"></small><button class="today-btn ic i-undo" id="wToday" type="button" hidden>Revenir à cette semaine</button></div>
       <button class="icon-btn" id="wNext" type="button" aria-label="Semaine suivante">›</button>
     </div>
+    <div class="sumbar" id="sumBar"></div>
     <div class="days" id="days"></div>
+    </div>
+    <div class="sumtiles" id="sumTiles"></div>
 
     <div class="card">
       <div class="nav" style="align-items:baseline"><h2 id="dTitle">Jour</h2><span class="hint" id="dCount"></span></div>
@@ -1524,17 +1575,16 @@ function monthTotalOf(y,m){const pf=y+"-"+pad(m+1);let r=0,g=0,dv=0;const rj={};
   for(const k in rj)r+=Math.min(rj[k],15);return r+g+dv}
 function renderSummary(){const box=$("sumBar");if(!box)return;
   let tot=0;const per=[];for(let i=0;i<7;i++){const d=new Date(weekStart);d.setDate(d.getDate()+i);const m=dayMinutes(iso(d));per.push(m);tot+=m}
-  const pct=Math.min(100,Math.round(tot/OBJ_SEMAINE*100)),rest=OBJ_SEMAINE-tot;
   const now=new Date();let nOt=0;try{nOt=otAll().filter(x=>otStatus(x)==="rediger").length}catch(e){}
   const fr=monthTotalOf(now.getFullYear(),now.getMonth());
-  box.innerHTML=`<div class="sb-main"><div class="sb-top"><small>Semaine ${weekNo(weekStart)}</small><span class="sb-note">heures effectuées</span></div>
-    <b>${fmtH(tot)}</b></div>
-    <button type="button" class="sb-tile" data-go="F"><small>Frais ${MOIS[now.getMonth()]}</small><b>${eur(fr)} €</b><em>voir la note</em></button>
+  box.innerHTML=`<p class="wk-tot"><b>${fmtH(tot)}</b> <span>au total</span></p>`;
+  const tiles=$("sumTiles");if(tiles)tiles.innerHTML=`<button type="button" class="sb-tile" data-go="F"><small>Frais ${MOIS[now.getMonth()]}</small><b>${eur(fr)} €</b><em>voir la note</em></button>
     <button type="button" class="sb-tile${nOt?" alert":""}" data-go="O"><small>OT à rédiger</small><b>${nOt}</b><em>${nOt?"fiches à compléter":"tout est à jour"}</em></button>`;
-  box.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>setView(b.dataset.go));
+  if(tiles)tiles.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>setView(b.dataset.go));
   // mini-barres : 8h = barre pleine
   document.querySelectorAll("#days .day").forEach((el,i)=>{let mb=el.querySelector("i.mb");if(!mb){mb=document.createElement("i");mb.className="mb";mb.innerHTML="<u></u>";el.appendChild(mb)}
-    mb.firstChild.style.width=Math.min(100,Math.round((per[i]||0)/480*100))+"%";el.title=fmtH(per[i]||0)})}
+    mb.firstChild.style.height=Math.min(100,Math.round((per[i]||0)/600*100))+"%";el.title=fmtH(per[i]||0);
+    let hv=el.querySelector("em.hv");if(!hv){hv=document.createElement("em");hv.className="hv";el.appendChild(hv)}hv.textContent=per[i]?fmtH(per[i]):"–"})}
 function renderTimeline(){const box=$("dayTl");if(!box)return;const dd=dayDoc(selDay),tasks=(dd.tasks||[]).filter(t=>toMin(t.start)!=null&&toMin(t.end)>toMin(t.start));
   if(!tasks.length){box.hidden=true;return}box.hidden=false;
   const md=midiOf(selDay);let a=Math.min(420,...tasks.map(t=>toMin(t.start))),b=Math.max(1080,...tasks.map(t=>toMin(t.end)));a=Math.floor(a/60)*60;b=Math.ceil(b/60)*60;
