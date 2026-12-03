@@ -1004,9 +1004,9 @@ function daySheet(doc,dateKey,dd,p){
   // le trait descend jusqu'à la ligne de l'heure de fin (comme sur papier), sauf si une autre intervention commence à cette heure-là
   const starts=new Set(segs.map(x=>toMin(x.start))),ends=new Set(segs.map(x=>toMin(x.end)));
   const lastRow=x=>{const k=Math.max(0,Math.min(rows-1,slotIdx(x.end)));return starts.has(toMin(x.end))?k:k+1};
-  // pause midi : elle commence sous l'intervention du matin et s'arrête au-dessus de celle de l'après-midi
+  // pause midi : elle commence toujours une ligne sous son heure de début (même sans intervention le matin) et s'arrête au-dessus de celle de l'après-midi
   if(showMd&&toMin(md.end)>toMin(md.start)){
-    const si=Math.max(0,Math.min(rows-1,slotIdx(md.start)+(ends.has(toMin(md.start))?1:0))),ei=Math.max(si+1,Math.min(rows,slotIdx(md.end)));
+    const si=Math.max(0,Math.min(rows-1,slotIdx(md.start)+1)),ei=Math.max(si+1,Math.min(rows,slotIdx(md.end)));
     const ys=y0+si*rh,ye=y0+ei*rh-.6;
     doc.setLineWidth(.35);doc.setLineDashPattern([.8,.6],0);doc.line(xs[2]+3,ys+.6,xs[2]+3,ye);doc.line(xs[2]+3,ys+.6,xs[2]+4.2,ys+.6);doc.line(xs[2]+3,ye,xs[2]+4.2,ye);doc.setLineDashPattern([],0);doc.setLineWidth(.3);
     const cy=y0+(si+Math.floor((ei-si-1)/2)+1)*rh-.8,MID={align:"center"};
