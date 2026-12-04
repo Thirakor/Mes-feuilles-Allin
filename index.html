@@ -810,7 +810,7 @@ $("tSave").onclick=()=>{
   if(s==null||e==null){$("tErr").textContent="Indique l'heure de début et de fin.";$("tErr").hidden=false;return}
   if(e<=s){$("tErr").textContent="L'heure de fin doit être après le début.";$("tErr").hidden=false;return}
   const dd=structuredClone(dayDoc(selDay));dd.tasks=dd.tasks||[];
-  const t={id:editTask?.id||Date.now().toString(36),start:$("tStart").value,end:$("tEnd").value,ot:$("tOt").value.trim(),mat:$("tMat").value.trim(),client:$("tClient").value.replace(/[ \t]+\n/g,"\n").replace(/\n{2,}/g,"\n").trim()};
+  const t={id:editTask?.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6),start:$("tStart").value,end:$("tEnd").value,ot:$("tOt").value.trim(),mat:$("tMat").value.trim(),client:$("tClient").value.replace(/[ \t]+\n/g,"\n").replace(/\n{2,}/g,"\n").trim()};
   const hsv=+$("tHs").value||0;if(hsv)t.hs=hsv;
   if(+$("tTraj").value&&!otNorm(t.ot)){$("tErr").textContent="Indique le n° d'OT pour enregistrer le temps de trajet.";$("tErr").hidden=false;return}
   // découpage autour des interventions déjà saisies (pas de chevauchement, pas d'heures comptées deux fois)

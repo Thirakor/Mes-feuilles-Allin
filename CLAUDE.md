@@ -1,0 +1,43 @@
+# Mes feuilles Allin — notes pour reprendre le travail
+
+Appli perso de l'utilisateur (technicien SAV Allin, Groupe Hisma) : feuilles d'heures, note de frais, fiches OT (fiches d'intervention).
+Compte en ligne (Supabase) avec copie sur le téléphone, IA (lecture des tickets et des fiches, « Mettre au propre ») via un relais.
+Une appli sœur, plus simple et hors ligne, existe pour les collègues et le chef : `Thirakor/Mes-heures-Allin`.
+Les deux partagent la même partie « heures » : **une correction faite dans l'une est en général à reporter dans l'autre.**
+
+## Façon de travailler
+- L'utilisateur n'est pas développeur : réponses en français, simples, en le tutoyant ; textes de l'appli en français, tutoiement.
+- Messages de commit en français, qui expliquent le changement pour un non-développeur.
+- Travailler sur une branche, pousser, puis **demander avant de fusionner dans `main`** (`main` = site en ligne, GitHub Pages : https://thirakor.github.io/Mes-feuilles-Allin/).
+- À chaque changement de fichier de l'appli : augmenter `CACHE` dans `sw.js` (`feuilles-vNN`).
+- Lancer les tests avant de pousser ; en ajouter un pour chaque nouveauté.
+
+## Fichiers
+- `index.html` : l'appli (reprise d'un artefact Claude : elle appelle `window.claude.use("db" | "user" | "sample" | "downloads")`).
+- `supabase-shim.js` : branche ces appels sur Supabase (connexion e-mail + mot de passe, table `docs` filtrée par `user_id`, relais IA, PDF). Contient aussi la vérification des sauvegardes importées.
+- `supabase/functions/claude/index.ts` : relais IA (fonction Supabase « claude »). Garde la clé Anthropic ; n'accepte que `OWNER_EMAIL`, adresse confirmée.
+  **Il n'est pas déployé par GitHub** : après une modification, le redéployer dans Supabase.
+- `sw.js` : hors ligne (copie gardée au bout de 3 s si le réseau traîne ; Supabase jamais mis en cache).
+- `lib/` : Supabase 2.119.0, jsPDF 2.5.1 (versions fixes).
+- `tests/` + `.github/workflows/tests.yml` : tests automatiques avec un faux Supabase (`faux-compte.js`, `faux-supabase*.js`) et un faux relais IA : rien ne part vers Supabase ni Anthropic.
+
+## Données (une ligne par élément dans la table `docs`, copie dans `localStorage`)
+- Comme Mes heures : `profil`, `j_AAAA-MM-JJ` (tasks avec `hs`, `midi`, `absence`, `absDuree`, `absDe`, `absA`, ancien `lieu` / `hs`), `f_…` (frais).
+- En plus : `ot_<n°>` (fiches OT, avec le trajet). Les saisies faites hors ligne attendent dans `vallin-attente-v1` et partent au retour du réseau.
+
+## Choix faits (et pourquoi)
+- Sécurité : la page ne peut contacter que son site et le Supabase du projet (`connect-src`). Inscriptions fermées dans Supabase, donc pas de bouton « Créer mon compte ».
+- Heures sup dans chaque intervention ; bouton « Absence » (motif + Journée / Matin / Après-midi / Heures, « Récup » en heures) ; plus de « Lieu du jour ».
+  Sur la feuille, l'absence est écrite dans la grille (même trait que les interventions) : journée 8h15 → 17h15 (16h20 le vendredi), matin 8h15 → pause midi, après-midi pause midi → fin de journée.
+- Feuille PDF identique à la feuille papier (une case par quart d'heure, 07h15 → 19h45).
+- Design commun avec Mes heures (bloc semaine sombre, rouge Allin `--action` pour les actions, polices embarquées).
+- Pas de bandeau d'installation ni de fiche d'installation ici (appli perso, données aussi dans le compte).
+
+## Tests
+```
+cd tests && npm ci && npx playwright test
+```
+(Dans une session Claude en ligne : `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers npx playwright test --trace off`.)
+
+## Reste à faire
+- Redéployer le relais IA dans Supabase (vérification « adresse confirmée » ajoutée le 4 décembre 2026). Pas urgent : les inscriptions sont fermées.
