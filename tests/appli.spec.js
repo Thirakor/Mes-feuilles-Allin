@@ -603,3 +603,61 @@ test("OT : pas de barre en bas sur la liste des fiches, Aperçu + Partager sur u
   await expect(page.locator("#abarIn button")).toHaveText(["Aperçu", "Partager"]);
   expect(erreurs).toEqual([]);
 });
+
+test("heures sup : choisies dans l'intervention, affichées, imprimées en bas de la feuille, pas recopiées avec la veille", async ({ page }) => {
+  const compte = nouveauCompte();
+  await ouvrir(page, compte);
+  await page.click("#addTask");
+  await page.selectOption("#tStart", "08:00");
+  await page.selectOption("#tEnd", "10:00");
+  await page.fill("#tOt", "62618");
+  await page.fill("#tClient", "GAEC DU TEST");
+  await page.selectOption("#tHs", "90");
+  await page.click("#tSave");
+  await expect(page.locator("#tasks")).toContainText("dont 1h30 sup");
+  expect(compte.docs.get("j_2026-03-10").tasks[0].hs).toBe(90);
+  // ce qui est écrit sur la feuille du jour
+  const textes = await page.evaluate(() => { const out = []; weekDoc(() => { const d = new window.jspdf.jsPDF({ unit: "mm", format: "a4" }); const t = d.text.bind(d); d.text = (s, ...a) => { out.push(String(s)); return t(s, ...a); }; return d; }); return out; });
+  expect(textes).toContain("62618");
+  expect(textes).toContain("1h30");
+  // le lendemain : « Recopier la veille » ne recopie pas les heures sup
+  await page.locator("#days .day").nth(2).click();
+  await page.click("#copyPrev");
+  await expect.poll(() => (compte.docs.get("j_2026-03-11") || { tasks: [] }).tasks.length).toBe(1);
+  expect(compte.docs.get("j_2026-03-11").tasks[0].hs).toBeUndefined();
+});
+
+test("absence, autre lieu : un appui sur le motif, enregistré, résumé sur le bouton et gardé à la réouverture", async ({ page }) => {
+  const compte = nouveauCompte();
+  await ouvrir(page, compte);
+  await page.click("#addAbs");
+  await page.click("#absSug >> text=RTT");
+  await page.fill("#dLieu", "Niort");
+  await page.click("#dSave");
+  await expect(page.locator("#addAbs")).toHaveText("Absence : RTT · Lieu : Niort");
+  expect(compte.docs.get("j_2026-03-10")).toMatchObject({ absence: "RTT", lieu: "Niort" });
+  await page.reload();
+  await page.click("#addAbs");
+  await expect(page.locator("#dAbs")).toHaveValue("RTT");
+  await expect(page.locator("#dLieu")).toHaveValue("Niort");
+  // toucher « Ajouter une intervention » referme le formulaire
+  await page.click("#aCancel");
+  await expect(page.locator("#absForm")).toBeHidden();
+});
+
+test("anciennes heures sup (saisies avant) : visibles dans « Absence, autre lieu » et toujours imprimées", async ({ page }) => {
+  const compte = nouveauCompte();
+  compte.docs.set("j_2026-03-10", { tasks: [{ id: "a", start: "08:00", end: "10:00", ot: "1" }], hs: [{ ot: "62618", h: "2h" }] });
+  await ouvrir(page, compte);
+  await page.click("#addAbs");
+  await expect(page.locator("#hsOld")).toBeVisible();
+  await expect(page.locator(".hsOt")).toHaveValue("62618");
+});
+
+test("semaine : jours vides sans tiret, total de la semaine affiché une seule fois", async ({ page }) => {
+  await ouvrir(page, nouveauCompte());
+  await saisirIntervention(page, "GAEC DU TEST");
+  const valeurs = await page.locator("#days em.hv").allTextContents();
+  expect(valeurs.filter(v => v === "")).toHaveLength(6);
+  await expect(page.locator("#wInfo")).toHaveText("");
+});

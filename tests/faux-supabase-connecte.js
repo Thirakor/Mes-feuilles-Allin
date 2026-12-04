@@ -20,11 +20,17 @@
         from() {
           return {
             upsert: row => ok(() => window.__srvSet(row.id, row.data)),
-            delete: () => ({ eq: (_col, id) => ok(() => window.__srvDel(id)) }),
+            // comme le vrai Supabase : l'appli filtre d'abord sur son propre compte (user_id), puis sur l'élément
+            delete: () => ({ eq: (c1) => ({ eq: (_col, id) => { if (c1 !== "user_id") throw new Error("filtre user_id manquant"); return ok(() => window.__srvDel(id)); } }) }),
             select: () => ({
-              range: async (a, b) => {
-                try { return { data: (await window.__srvAll()).slice(a, b + 1), error: null }; }
-                catch (e) { return { data: null, error: { message: String(e) } }; }
+              eq: (c1) => {
+                if (c1 !== "user_id") throw new Error("filtre user_id manquant");
+                return { order: () => ({
+                  range: async (a, b) => {
+                    try { return { data: (await window.__srvAll()).slice(a, b + 1), error: null }; }
+                    catch (e) { return { data: null, error: { message: String(e) } }; }
+                  },
+                }) };
               },
             }),
           };

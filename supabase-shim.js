@@ -175,7 +175,8 @@
       try {
         const o = JSON.parse(await f.text());
         const docs = o && o.docs ? o.docs : o;
-        const ids = Object.keys(docs || {});
+        // un élément abîmé (ou d'un format inconnu) est ignoré : il ne doit pas bloquer l'appli
+        const ids = Object.keys(docs || {}).filter(k => importOk(k, docs[k]));
         if (!ids.length) throw new Error("vide");
         if (!confirm(`Importer ${ids.length} élément${ids.length > 1 ? "s" : ""} (journées, frais, fiches, profil) ? Les éléments du même jour ou du même OT seront remplacés.`)) return;
         for (const id of ids) await window.put(id, docs[id]);
@@ -184,6 +185,19 @@
       } catch (e) { alert("Ce fichier n'est pas une sauvegarde valide."); }
     };
   });
+
+  /* ---------- import : vérification de la forme de chaque élément ---------- */
+  const isObj = v => !!v && typeof v === "object" && !Array.isArray(v), isStr = v => v == null || typeof v === "string";
+  function importOk(k, v) {
+    if (!isObj(v) || typeof k !== "string" || k.length > 200) return false;
+    if (k.startsWith("j_")) return /^j_\d{4}-\d{2}-\d{2}$/.test(k)
+      && (v.tasks == null || Array.isArray(v.tasks) && v.tasks.every(t => isObj(t) && isStr(t.start) && isStr(t.end) && (isStr(t.ot) || typeof t.ot === "number") && isStr(t.client) && isStr(t.mat)))
+      && (v.hs == null || Array.isArray(v.hs) && v.hs.every(h => isObj(h) && isStr(h.ot) && isStr(h.h)))
+      && (v.midi == null || isObj(v.midi) && isStr(v.midi.start) && isStr(v.midi.end)) && isStr(v.lieu) && isStr(v.absence);
+    if (k.startsWith("f_")) return typeof v.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v.date) && isStr(v.cat) && isStr(v.ot) && isStr(v.obs) && isStr(v.commerce);
+    if (k === "profil") return ["prenom", "nom", "matricule", "lieu", "lieuFrais"].every(f => isStr(v[f])) && (v.midi == null || isObj(v.midi) && isStr(v.midi.start) && isStr(v.midi.end));
+    return true;
+  }
 
   /* ---------- "db" : collection sur la table Supabase ---------- */
   function makeCollection() {
@@ -197,7 +211,7 @@
             if (error) throw error;
           },
           async delete() {
-            const { error } = await sb.from(TABLE).delete().eq("id", id);
+            const { error } = await sb.from(TABLE).delete().eq("user_id", currentUser.id).eq("id", id);
             if (error) throw error;
           }
         };
@@ -209,7 +223,7 @@
           try {
             const rows = [];
             for (let from = 0; ; from += 1000) {
-              const { data, error } = await sb.from(TABLE).select("id,data").range(from, from + 999);
+              const { data, error } = await sb.from(TABLE).select("id,data").eq("user_id", currentUser.id).order("id").range(from, from + 999);
               if (error) throw error;
               rows.push(...data);
               if (data.length < 1000) break;

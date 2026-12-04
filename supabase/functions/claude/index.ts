@@ -47,6 +47,8 @@ async function relais(req: Request): Promise<Response> {
   const owner = (Deno.env.get("OWNER_EMAIL") || "").trim().toLowerCase();
   if (!owner) { console.error("relais : secret OWNER_EMAIL manquant, accès refusé"); return json({ error: "refusé" }, 403); }
   if (String(user.email || "").trim().toLowerCase() !== owner) return json({ error: "refusé" }, 403);
+  // adresse confirmée seulement (un compte créé avec ton adresse sans cliquer le lien du mail n'a pas accès)
+  if (!user.email_confirmed_at && !user.confirmed_at) return json({ error: "refusé" }, 403);
 
   // on enlève espaces et retours à la ligne collés par erreur autour ou dans la clé
   const key = (Deno.env.get("ANTHROPIC_API_KEY") || "").replace(/\s+/g, "");
