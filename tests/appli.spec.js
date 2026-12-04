@@ -66,15 +66,14 @@ test("connexion : la page s'affiche avec le logo, et refuse un mauvais mot de pa
   const carte = await porte.locator(".lg").boundingBox(); // la carte blanche garde une marge de chaque côté de l'écran
   expect(carte.x).toBeGreaterThanOrEqual(16);
   expect(carte.x + carte.width).toBeLessThanOrEqual(390 - 16);
-  for (const b of ["#lgIn", "#lgUp", "#lgForgot"]) await expect(page.locator(b)).toBeVisible();
+  for (const b of ["#lgIn", "#lgForgot"]) await expect(page.locator(b)).toBeVisible();
+  await expect(page.locator("#lgUp")).toHaveCount(0); // inscriptions fermées : pas de bouton « Créer mon compte »
   await page.click("#lgIn"); // rien de rempli
   await expect(page.locator("#lgMsg")).toContainText("Indique ton e-mail");
   await page.fill("#lgMail", "test@exemple.fr");
   await page.fill("#lgPass", "mauvais-mot-de-passe");
   await page.click("#lgIn");
   await expect(page.locator("#lgMsg")).toContainText("incorrect");
-  await page.click("#lgUp");
-  await expect(page.locator("#lgMsg")).toContainText("création de compte est fermée");
   expect(erreurs).toEqual([]);
 });
 

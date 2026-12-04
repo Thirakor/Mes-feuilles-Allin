@@ -60,7 +60,6 @@
         #loginGate input{font:inherit;font-size:17px;font-weight:400;height:52px;padding:0 14px;border:1px solid var(--line,#d6dce2);border-radius:12px;background:var(--bg,#f3f5f7);color:var(--ink,#1a2530)}
         #loginGate button{font:inherit;font-size:18px;font-weight:600;height:56px;border-radius:14px;border:1.5px solid var(--line,#d6dce2);background:var(--surface,#fff);color:var(--ink,#1a2530)}
         #loginGate button.pri{background:var(--red,#c2312a);border-color:var(--red,#c2312a);color:#fff}
-        #loginGate #lgUp{margin-top:-4px}
         #loginGate .lnk{border:none;background:none;height:auto;padding:4px;font-size:15px;font-weight:500;color:var(--slate,#3c5a73);text-decoration:underline}
         #loginGate .msg{margin:0;font-size:15px;line-height:1.4;text-align:center;color:var(--ink,#1a2530)}
         #loginGate .msg:empty{display:none}
@@ -75,7 +74,6 @@
         <label>Adresse e-mail<input id="lgMail" type="email" inputmode="email" autocomplete="username" autocapitalize="off"></label>
         <label>Mot de passe<input id="lgPass" type="password" autocomplete="current-password"></label>
         <button class="pri" id="lgIn" type="button">Se connecter</button>
-        <button id="lgUp" type="button">Créer mon compte</button>
         <button class="lnk" id="lgForgot" type="button">Mot de passe oublié ?</button>
         <p class="msg" id="lgMsg"></p>
       </div>
@@ -94,15 +92,6 @@
       const { error } = await sb.auth.signInWithPassword(c);
       busy($("lgIn"), false, "Se connecter");
       if (error) say(/confirm/i.test(error.message) ? "Confirme d'abord ton adresse : clique sur le lien reçu par e-mail." : "E-mail ou mot de passe incorrect.");
-    };
-    $("lgUp").onclick = async () => {
-      const c = creds();
-      if (!c.email || c.password.length < PASS_MIN) return say("Indique ton e-mail et un mot de passe d'au moins " + PASS_MIN + " caractères.");
-      busy($("lgUp"), true, "Création…");
-      const { data, error } = await sb.auth.signUp({ ...c, options: { emailRedirectTo: location.origin + location.pathname } });
-      busy($("lgUp"), false, "Créer mon compte");
-      if (error) return say(/not allowed|disabled/i.test(error.message) ? "La création de compte est fermée." : "Création impossible : " + error.message);
-      if (!data.session) say("Compte créé ! Ouvre le mail de confirmation, clique sur le lien, puis reviens ici et connecte-toi.");
     };
     $("lgForgot").onclick = async () => {
       const email = $("lgMail").value.trim();
