@@ -360,11 +360,11 @@ main section:not([hidden]){animation:fadeUp .22s ease}
       <button class="btn primary big ic i-plus" id="addTask" type="button">Ajouter une intervention</button>
       <button class="btn big ic i-pause" id="addMidi" type="button">Pause midi</button>
       <button class="btn big ic i-copy" id="copyPrev" type="button" hidden>Recopier la veille</button>
-      <button class="btn big ic i-pen" id="addAbs" type="button">Absence, autre lieu</button>
+      <button class="btn big ic i-pen" id="addAbs" type="button">Absence</button>
     </div>
 
     <div class="card" id="absForm" hidden>
-      <h2>Absence, autre lieu</h2>
+      <h2>Absence</h2>
       <label>Absence (motif)<input id="dAbs" placeholder="Congé, RTT, maladie…"></label>
       <div class="sug" id="absSug"><button type="button">Congé</button><button type="button">Récup</button><button type="button">RTT</button><button type="button">Maladie</button><button type="button">Formation</button></div>
       <div id="absDurBox" hidden style="display:flex;flex-direction:column;gap:8px">
@@ -373,8 +373,7 @@ main section:not([hidden]){animation:fadeUp .22s ease}
         <p class="hint" id="absCalc"></p>
       </div>
       <p class="err" id="aErr" hidden></p>
-      <label>Lieu du jour<input id="dLieu" placeholder="Par défaut : lieu du profil"></label>
-      <p class="hint">Imprimés sur la feuille de ce jour. Laisse vide si rien ne change.</p>
+      <p class="hint">Imprimée sur la feuille de ce jour. Efface le motif pour retirer l'absence.</p>
       <div id="hsOld" hidden style="display:flex;flex-direction:column;gap:8px"><div class="hint">Heures sup saisies avant (à présent, elles se mettent dans chaque intervention)</div><div id="hsList" style="display:flex;flex-direction:column;gap:8px"></div></div>
       <div class="row">
         <button class="btn ghost" id="aCancel" type="button">Annuler</button>
@@ -832,6 +831,10 @@ function hsRow(o={}){const div=document.createElement("div");div.className="hs-l
   div.querySelector("button").onclick=()=>div.remove();$("hsList").appendChild(div)}
 /* absence : journée, matin, après-midi, ou de telle heure à telle heure (récup d'heures, par exemple) */
 let absDurV="jour";
+const ABS_DEB="08:15",absFin=k=>parseIso(k).getDay()===5?"16:20":"17:15";
+function absBlocks(k,dd){if(!dd||!dd.absence)return [];const d=dd.absDuree||"jour",md=midiOf(k)||profil().midi||MIDI_DEF;
+  const r=d==="heures"?[dd.absDe,dd.absA]:d==="matin"?[ABS_DEB,md.start]:d==="am"?[md.end,absFin(k)]:[ABS_DEB,absFin(k)];
+  return r[0]&&r[1]&&toMin(r[1])>toMin(r[0])?[r]:[]}
 function absTxt(dd){if(!dd||!dd.absence)return "";const d=dd.absDuree;
   return dd.absence+(d==="matin"?" (matin)":d==="am"?" (après-midi)":d==="heures"&&dd.absDe&&dd.absA?` de ${fmtH(toMin(dd.absDe))} à ${fmtH(toMin(dd.absA))} (${fmtH(toMin(dd.absA)-toMin(dd.absDe))})`:"")}
 function absSetDur(v){absDurV=v;$("absDur").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));$("absHBox").hidden=v!=="heures";absCalc()}
@@ -840,7 +843,7 @@ function absSync(){$("absDurBox").hidden=!$("dAbs").value.trim()}
 $("absDur").querySelectorAll("button").forEach(b=>b.onclick=()=>absSetDur(b.dataset.v));
 ["absDe","absA"].forEach(i=>$(i).addEventListener("input",absCalc));
 $("dAbs").addEventListener("input",absSync);
-function loadDayExtras(){const dd=dayDoc(selDay);$("dLieu").value=dd.lieu||"";$("dAbs").value=dd.absence||"";
+function loadDayExtras(){const dd=dayDoc(selDay);$("dAbs").value=dd.absence||"";
   friday1620(parseIso(selDay).getDay()===5);setT("absDe",dd.absDe||"");setT("absA",dd.absA||"");absSetDur(dd.absence&&dd.absDuree||"jour");absSync();$("aErr").hidden=true;$("hsList").innerHTML="";(dd.hs||[]).forEach(hsRow);$("hsOld").hidden=!(dd.hs||[]).length}
 function openAbs(){closeTask();closeMidi();loadDayExtras();$("absForm").hidden=false;["addTask","addMidi","copyPrev","addAbs"].forEach(i=>$(i).hidden=true);$("absForm").scrollIntoView({behavior:"smooth",block:"start"})}
 function closeAbs(){if($("absForm").hidden)return;$("absForm").hidden=true;$("addTask").hidden=false;renderWeek()}
@@ -850,8 +853,8 @@ $("absSug").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("dAbs").value
   if(b.textContent==="Récup"){absSetDur("heures");if(!$("absDe").value){const md=midiOf(selDay);setT("absDe",md?md.end:"13:30");setT("absA",parseIso(selDay).getDay()===5?"16:20":"17:15");absCalc()}}
   else if(absDurV==="heures")absSetDur("jour")});
 /* libellé du bouton : ce qui est déjà saisi pour ce jour */
-function syncAbsBtn(off){const dd=dayDoc(selDay),b=$("addAbs"),x=[dd.absence?"Absence : "+absTxt(dd):"",dd.lieu?"Lieu : "+dd.lieu:""].filter(Boolean);
-  b.textContent=x.length?x.join(" · "):"Absence, autre lieu";b.hidden=off||!$("taskForm").hidden||!$("midiForm").hidden||!$("absForm").hidden}
+function syncAbsBtn(off){const dd=dayDoc(selDay),b=$("addAbs"),x=[dd.absence?"Absence : "+absTxt(dd):""].filter(Boolean);
+  b.textContent=x.length?x.join(" · "):"Absence";b.hidden=off||!$("taskForm").hidden||!$("midiForm").hidden||!$("absForm").hidden}
 
 /* recopier le dernier jour travaillé (la veille, ou vendredi quand on est lundi) */
 function prevWorkDay(k){const d=parseIso(k);for(let i=1;i<=7;i++){const x=new Date(d);x.setDate(x.getDate()-i);const kk=iso(x);if((dayDoc(kk).tasks||[]).length)return kk}return null}
@@ -865,7 +868,7 @@ $("copyPrev").onclick=()=>{const src=$("copyPrev").dataset.src;if(!src||(dayDoc(
   if(hasOwn(s,"midi"))dd.midi=structuredClone(s.midi);
   put("j_"+selDay,dd);const n=dd.tasks.length;const ro=otReopen(dd.tasks.filter(t=>!isAtelier(t)).map(t=>t.ot));
   toast(`${n} intervention${n>1?"s":""} recopiée${n>1?"s":""} : touche-les pour ajuster les heures`+(ro.length?` · OT ${ro.join(", ")} remis dans « À rédiger »`:""))};
-$("dSave").onclick=()=>{const dd=structuredClone(dayDoc(selDay));dd.tasks=dd.tasks||[];dd.lieu=$("dLieu").value.trim();dd.absence=$("dAbs").value.trim();
+$("dSave").onclick=()=>{const dd=structuredClone(dayDoc(selDay));dd.tasks=dd.tasks||[];dd.absence=$("dAbs").value.trim();
   delete dd.absDuree;delete dd.absDe;delete dd.absA;
   if(dd.absence){dd.absDuree=absDurV;
     if(absDurV==="heures"){const a=toMin($("absDe").value),b=toMin($("absA").value);
@@ -1041,14 +1044,14 @@ function daySheet(doc,dateKey,dd,p){
     doc.setFontSize(7.6);doc.setFont("helvetica","bold");doc.text("PAUSE MIDI",xs[3]+cols[3][1]/2,cy,MID);doc.setFont("helvetica","normal");
     doc.text(fmtH(toMin(md.end)-toMin(md.start)),xs[5]+cols[5][1]/2,cy,MID);
   }
-  if(dd.absence&&dd.absDuree==="heures"&&dd.absDe&&dd.absA&&toMin(dd.absA)>toMin(dd.absDe)){
-    const si=Math.max(0,Math.min(rows-1,slotIdx(dd.absDe))),ei=Math.max(si+1,Math.min(rows,slotIdx(dd.absA)));
+  absBlocks(dateKey,dd).forEach(([de,a])=>{
+    const si=Math.max(0,Math.min(rows-1,slotIdx(de))),ei=Math.max(si+1,Math.min(rows,slotIdx(a)));
     const ys=y0+si*rh,ye=y0+ei*rh-.6;
     doc.setLineWidth(.35);doc.setLineDashPattern([.8,.6],0);doc.line(xs[2]+3,ys+.6,xs[2]+3,ye);doc.line(xs[2]+3,ys+.6,xs[2]+4.2,ys+.6);doc.line(xs[2]+3,ye,xs[2]+4.2,ye);doc.setLineDashPattern([],0);doc.setLineWidth(.3);
     const cy=y0+(si+Math.floor((ei-si-1)/2)+1)*rh-.8,M2={align:"center"};
-    doc.setFontSize(7.6);doc.setFont("helvetica","bold");doc.text(fit(doc,dd.absence.toUpperCase(),cols[3][1]-2),xs[3]+cols[3][1]/2,cy,M2);doc.setFont("helvetica","normal");
-    if(ei-si>=2){doc.setFontSize(6);doc.setTextColor(90);doc.text(`${dd.absDe.replace(":","h")} - ${dd.absA.replace(":","h")}`,xs[3]+cols[3][1]/2,cy+rh,M2);doc.setTextColor(0);doc.setFontSize(7.6)}
-  }
+    doc.setFontSize(7.6);doc.setFont("helvetica","bold");doc.text(fit(doc,"ABSENCE : "+dd.absence.toUpperCase(),cols[3][1]-2),xs[3]+cols[3][1]/2,cy,M2);doc.setFont("helvetica","normal");
+    if(ei-si>=2){doc.setFontSize(6);doc.setTextColor(90);doc.text(`${de.replace(":","h")} - ${a.replace(":","h")}`,xs[3]+cols[3][1]/2,cy+rh,M2);doc.setTextColor(0);doc.setFontSize(7.6)}
+  });
   const MID={align:"center"},onLine=k=>y0+(k+1)*rh-.8;
   const rg=x=>{const a=Math.max(0,Math.min(rows-1,slotIdx(x.start)));return [a,Math.max(a+1,Math.min(rows,lastRow(x)))]};
   segs.forEach(t=>{
@@ -1629,7 +1632,7 @@ function renderTimeline(){const box=$("dayTl");if(!box)return;const dd=dayDoc(se
   const otc={};let ci=0;const colOf=t=>{if(/atelier/i.test((t.ot||"")+" "+(t.client||"")))return "var(--tl-atelier)";const key=t.ot||t.client||t.id;if(!(key in otc))otc[key]=["var(--tl1)","var(--tl2)","var(--tl3)","var(--tl4)"][ci++%4];return otc[key]};
   let h='<div class="tl-track">';
   if(md&&toMin(md.end)>toMin(md.start))h+=`<button type="button" class="tl-blk midi" data-id="__midi" style="left:${P(toMin(md.start))};width:${W(toMin(md.start),toMin(md.end))}" title="Pause midi">midi</button>`;
-  if(dd.absence&&dd.absDuree==="heures"&&dd.absDe&&dd.absA&&toMin(dd.absA)>toMin(dd.absDe))h+=`<button type="button" class="tl-blk abs" data-id="__abs" style="left:${P(toMin(dd.absDe))};width:${W(toMin(dd.absDe),toMin(dd.absA))}" title="${esc(absTxt(dd))}">${esc(dd.absence.toLowerCase())}</button>`;
+  absBlocks(selDay,dd).forEach(([de,fa])=>{h+=`<button type="button" class="tl-blk abs" data-id="__abs" style="left:${P(Math.max(a,toMin(de)))};width:${W(Math.max(a,toMin(de)),Math.min(b,toMin(fa)))}" title="${esc(absTxt(dd))}">${esc(dd.absence.toLowerCase())}</button>`});
   [...tasks].sort((x,y)=>toMin(x.start)-toMin(y.start)).forEach(t=>{const s=toMin(t.start),e=toMin(t.end);
     // la pause midi coupe visuellement l'intervention
     const parts=md&&s<toMin(md.start)&&e>toMin(md.end)?[[s,toMin(md.start)],[toMin(md.end),e]]:[[s,e]];
@@ -1637,9 +1640,7 @@ function renderTimeline(){const box=$("dayTl");if(!box)return;const dd=dayDoc(se
   h+='</div><div class="tl-scale">';for(let m=a+60;m<b;m+=120)h+=`<span style="left:${P(m)}">${m/60}h</span>`;h+="</div>";
   // trous dans la journée (hors pause midi)
   const segs=[...tasks.map(t=>[toMin(t.start),toMin(t.end)])];if(md)segs.push([toMin(md.start),toMin(md.end)]);
-  if(dd.absence&&dd.absDuree==="heures"&&dd.absDe&&dd.absA)segs.push([toMin(dd.absDe),toMin(dd.absA)]);
-  if(dd.absence&&md&&dd.absDuree==="matin")segs.push([Math.min(a,toMin(md.start)),toMin(md.start)]);
-  if(dd.absence&&md&&dd.absDuree==="am")segs.push([toMin(md.end),Math.max(b,toMin(md.end))]);
+  absBlocks(selDay,dd).forEach(([de,fa])=>segs.push([toMin(de),toMin(fa)]));
   segs.sort((x,y)=>x[0]-y[0]);
   let gaps=[],end=segs[0][1];for(let i=1;i<segs.length;i++){if(segs[i][0]>end+5)gaps.push(fmtH(segs[i][0]-end)+" entre "+fmtH(end)+" et "+fmtH(segs[i][0]));end=Math.max(end,segs[i][1])}
   if(gaps.length)h+=`<div class="tl-gap">Trou : ${gaps.join(" · ")}</div>`;

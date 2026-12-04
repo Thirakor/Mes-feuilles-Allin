@@ -626,19 +626,18 @@ test("heures sup : choisies dans l'intervention, affichées, imprimées en bas d
   expect(compte.docs.get("j_2026-03-11").tasks[0].hs).toBeUndefined();
 });
 
-test("absence, autre lieu : un appui sur le motif, enregistré, résumé sur le bouton et gardé à la réouverture", async ({ page }) => {
+test("absence : un appui sur le motif, enregistré, résumé sur le bouton et gardé à la réouverture (plus de case lieu)", async ({ page }) => {
   const compte = nouveauCompte();
   await ouvrir(page, compte);
   await page.click("#addAbs");
   await page.click("#absSug >> text=RTT");
-  await page.fill("#dLieu", "Niort");
+  await expect(page.locator("#dLieu")).toHaveCount(0);
   await page.click("#dSave");
-  await expect(page.locator("#addAbs")).toHaveText("Absence : RTT · Lieu : Niort");
-  expect(compte.docs.get("j_2026-03-10")).toMatchObject({ absence: "RTT", lieu: "Niort" });
+  await expect(page.locator("#addAbs")).toHaveText("Absence : RTT");
+  expect(compte.docs.get("j_2026-03-10")).toMatchObject({ absence: "RTT", absDuree: "jour" });
   await page.reload();
   await page.click("#addAbs");
   await expect(page.locator("#dAbs")).toHaveValue("RTT");
-  await expect(page.locator("#dLieu")).toHaveValue("Niort");
   // toucher « Ajouter une intervention » referme le formulaire
   await page.click("#aCancel");
   await expect(page.locator("#absForm")).toBeHidden();
@@ -683,7 +682,10 @@ test("absence : congé d'une demi-journée (matin), affiché dans la journée et
   await page.fill("#tClient", "GAEC DU TEST");
   await page.click("#tSave");
   await expect(page.locator("#dTotal")).toContainText("3h45");
-  expect(await textesFeuille(page)).toContain("Congé (matin)");
+  const textes = await textesFeuille(page);
+  expect(textes).toContain("Congé (matin)");
+  expect(textes).toContain("ABSENCE : CONGÉ"); // écrit dans la grille, de 8h15 à la pause midi
+  expect(textes).toContain("08h15 - 12h00");
 });
 
 test("absence : récup d'heures, on choisit ses heures, non comptées, dans la frise et sur la feuille", async ({ page }) => {
@@ -709,7 +711,7 @@ test("absence : récup d'heures, on choisit ses heures, non comptées, dans la f
   await expect(page.locator("#dayTl .tl-blk.abs")).toHaveCount(1);
   const textes = await textesFeuille(page);
   expect(textes).toContain("Récup de 14h00 à 16h30 (2h30)");
-  expect(textes).toContain("RÉCUP");
+  expect(textes).toContain("ABSENCE : RÉCUP");
   // retour au formulaire : tout est relu
   await page.click("#tasks .task.abs");
   await expect(page.locator("#absDe")).toHaveValue("14:00");
@@ -721,4 +723,17 @@ test("absence : récup d'heures, on choisit ses heures, non comptées, dans la f
   expect(j.absence).toBe("");
   expect(j.absDuree).toBeUndefined();
   expect(j.absDe).toBeUndefined();
+});
+
+test("absence : un congé d'une journée entière s'imprime dans la grille de la feuille, même sans intervention", async ({ page }) => {
+  const compte = nouveauCompte();
+  await ouvrir(page, compte);
+  await page.click("#addAbs");
+  await page.click("#absSug >> text=Congé");
+  await page.click("#dSave");
+  await expect(page.locator("#tasks .task.abs")).toContainText("Journée");
+  const textes = await textesFeuille(page);
+  expect(textes).toContain("Congé");
+  expect(textes).toContain("ABSENCE : CONGÉ");
+  expect(textes).toContain("08h15 - 17h15");
 });
