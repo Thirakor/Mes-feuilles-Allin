@@ -159,6 +159,11 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--slate);out
 .hint{font-size:15px;color:var(--muted)}
 .err{color:var(--danger);font-size:14px}
 details summary{cursor:pointer;font-weight:600;padding:4px 0}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{font:inherit;font-size:14px;font-weight:600;border:0;background:none;color:var(--muted);border-radius:9px;padding:8px 0;min-height:44px;cursor:pointer;white-space:nowrap;letter-spacing:-.01em}
+.seg button[aria-pressed="true"]{background:var(--slate);color:var(--surface)}
+.task.abs .c b{color:var(--slate)}
+.tl-blk.abs{background:repeating-linear-gradient(135deg,var(--slate-soft) 0 5px,var(--line) 5px 10px);color:var(--slate)}
 .hs-line{display:grid;grid-template-columns:1fr 1fr 44px;gap:8px;align-items:end}
 .hs-line button{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}
 .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -361,7 +366,13 @@ main section:not([hidden]){animation:fadeUp .22s ease}
     <div class="card" id="absForm" hidden>
       <h2>Absence, autre lieu</h2>
       <label>Absence (motif)<input id="dAbs" placeholder="Congé, RTT, maladie…"></label>
-      <div class="sug" id="absSug"><button type="button">Congé</button><button type="button">RTT</button><button type="button">Maladie</button><button type="button">Formation</button></div>
+      <div class="sug" id="absSug"><button type="button">Congé</button><button type="button">Récup</button><button type="button">RTT</button><button type="button">Maladie</button><button type="button">Formation</button></div>
+      <div id="absDurBox" hidden style="display:flex;flex-direction:column;gap:8px">
+        <div class="seg" id="absDur" role="group" aria-label="Durée de l'absence"><button type="button" data-v="jour">Journée</button><button type="button" data-v="matin">Matin</button><button type="button" data-v="am">Après-midi</button><button type="button" data-v="heures">Heures</button></div>
+        <div class="row" id="absHBox" hidden><label>De<select id="absDe" class="qt"></select></label><label>À<select id="absA" class="qt"></select></label></div>
+        <p class="hint" id="absCalc"></p>
+      </div>
+      <p class="err" id="aErr" hidden></p>
       <label>Lieu du jour<input id="dLieu" placeholder="Par défaut : lieu du profil"></label>
       <p class="hint">Imprimés sur la feuille de ce jour. Laisse vide si rien ne change.</p>
       <div id="hsOld" hidden style="display:flex;flex-direction:column;gap:8px"><div class="hint">Heures sup saisies avant (à présent, elles se mettent dans chaque intervention)</div><div id="hsList" style="display:flex;flex-direction:column;gap:8px"></div></div>
@@ -578,7 +589,7 @@ document.getElementById("logoImg").src=LOGO;
 const QT=[];for(let m=6*60;m<=21*60;m+=15)QT.push(String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"));
 document.querySelectorAll("select.qt").forEach(sel=>{sel.innerHTML='<option value="">--</option>'+QT.map(v=>`<option value="${v}">${+v.slice(0,2)}h${v.slice(3)}</option>`).join("")});
 // le vendredi, la journée finit à 16h20 : on ajoute ce créneau entre 16h15 et 16h30
-function friday1620(on){["tStart","tEnd"].forEach(id=>{const sel=document.getElementById(id);[...sel.options].filter(o=>o.value==="16:20").forEach(o=>o.remove());
+function friday1620(on){["tStart","tEnd","absDe","absA"].forEach(id=>{const sel=document.getElementById(id);[...sel.options].filter(o=>o.value==="16:20").forEach(o=>o.remove());
   if(on){const o=document.createElement("option");o.value="16:20";o.textContent="16h20";const nx=[...sel.options].find(x=>x.value>"16:20");sel.insertBefore(o,nx||null)}})}
 function setT(id,v){const sel=document.getElementById(id);v=v||"";if(v&&![...sel.options].some(o=>o.value===v)){const o=document.createElement("option");o.value=v;o.textContent=v.replace(":","h");sel.appendChild(o)}sel.value=v}
 /* ---------- utilitaires ---------- */
@@ -719,10 +730,13 @@ function renderWeek(){
   const tasks=[...(dd.tasks||[])].sort((a,b)=>(a.start||"").localeCompare(b.start||""));
   $("dCount").textContent=tasks.length?tasks.length+" intervention"+(tasks.length>1?"s":""):"";
   const md=midiOf(selDay),showMidi=md&&(tasks.length||!midiAuto(selDay));
-  const items=[...tasks];if(showMidi)items.push({id:"__midi",start:md.start,end:md.end,midi:true});items.sort((a,b)=>(a.start||"").localeCompare(b.start||""));
+  const items=[...tasks];if(showMidi)items.push({id:"__midi",start:md.start,end:md.end,midi:true});
+  if(dd.absence){const d=dd.absDuree||"jour",h=d==="heures"&&dd.absDe&&dd.absA;
+    items.push({id:"__abs",abs:true,start:h?dd.absDe:d==="am"?(md?md.end:"13:30"):"00:00",lbl:h?[dd.absDe,dd.absA]:[d==="matin"?"Matin":d==="am"?"Après-midi":"Journée",""]})}
+  items.sort((a,b)=>(a.start||"").localeCompare(b.start||""));
   $("addMidi").hidden=!!showMidi||!$("taskForm").hidden||!$("midiForm").hidden||!$("absForm").hidden;syncCopyBtn(tasks.length);
-  $("tasks").innerHTML=items.length?items.map(t=>t.midi?`<button type="button" class="task midi" data-id="__midi"><span class="t">${esc(t.start)}<small>${esc(t.end)}</small></span><span class="c"><b>Pause midi</b><span>${midiAuto(selDay)?"automatique · touche pour modifier":"modifiée pour ce jour"}</span></span><span class="d">${fmtH(toMin(t.end)-toMin(t.start))}</span></button>`:`<button type="button" class="task" data-id="${esc(t.id)}"><span class="t">${esc(t.start||"–")}<small>${esc(t.end||"–")}</small></span><span class="c"><b>${esc(t.client||"Sans client")}</b><span>${t.ot?"OT "+esc(t.ot):""}${t.ot&&t.mat?" · ":""}${esc(t.mat||"")}${+t.hs?`${t.ot||t.mat?" · ":""}dont ${fmtH(+t.hs)} sup`:""}</span></span><span class="d">${fmtH(taskDur(t,md))}</span></button>`).join("")
-    :`<p class="empty">${dd.absence?"Absence : "+esc(dd.absence):"Rien de saisi pour ce jour. Ajoute ta première intervention."}</p>`;
+  $("tasks").innerHTML=items.length?items.map(t=>t.abs?`<button type="button" class="task midi abs" data-id="__abs"><span class="t">${esc(t.lbl[0])}<small>${esc(t.lbl[1])}</small></span><span class="c"><b>${esc(dd.absence)}</b><span>absence · touche pour modifier</span></span><span class="d">${dd.absDuree==="heures"&&dd.absDe&&dd.absA?fmtH(toMin(dd.absA)-toMin(dd.absDe)):""}</span></button>`:t.midi?`<button type="button" class="task midi" data-id="__midi"><span class="t">${esc(t.start)}<small>${esc(t.end)}</small></span><span class="c"><b>Pause midi</b><span>${midiAuto(selDay)?"automatique · touche pour modifier":"modifiée pour ce jour"}</span></span><span class="d">${fmtH(toMin(t.end)-toMin(t.start))}</span></button>`:`<button type="button" class="task" data-id="${esc(t.id)}"><span class="t">${esc(t.start||"–")}<small>${esc(t.end||"–")}</small></span><span class="c"><b>${esc(t.client||"Sans client")}</b><span>${t.ot?"OT "+esc(t.ot):""}${t.ot&&t.mat?" · ":""}${esc(t.mat||"")}${+t.hs?`${t.ot||t.mat?" · ":""}dont ${fmtH(+t.hs)} sup`:""}</span></span><span class="d">${fmtH(taskDur(t,md))}</span></button>`).join("")
+    :`<p class="empty">${dd.absence?"Absence : "+esc(absTxt(dd)):"Rien de saisi pour ce jour. Ajoute ta première intervention."}</p>`;
   const fe=ferie(selDay),off=ferieOff(selDay);
   if(fe){$("dCount").textContent=off?"Férié":"Férié travaillé";$("dTitle").textContent+=" · "+fe}
   if(off){$("tasks").innerHTML=`<div class="fer-box"><p class="empty">Jour férié (${esc(fe)}) : rien à saisir, ce jour ne sera pas imprimé.</p><button class="btn big" id="ferWork" type="button">J'ai travaillé ce jour</button></div>`;
@@ -732,7 +746,7 @@ function renderWeek(){
   syncAbsBtn(off);$("dTotal").parentElement.hidden=off;
   if(off){$("addTask").hidden=true;$("addMidi").hidden=true;$("copyPrev").hidden=true}
   else if($("taskForm").hidden&&$("midiForm").hidden&&$("absForm").hidden)$("addTask").hidden=false;
-  $("tasks").querySelectorAll(".task").forEach(b=>b.onclick=()=>b.dataset.id==="__midi"?openMidi():openTask(tasks.find(t=>t.id===b.dataset.id)));
+  $("tasks").querySelectorAll(".task").forEach(b=>b.onclick=()=>b.dataset.id==="__abs"?openAbs():b.dataset.id==="__midi"?openMidi():openTask(tasks.find(t=>t.id===b.dataset.id)));
   $("dTotal").textContent=fmtH(tasks.reduce((a,t)=>a+taskDur(t,md),0));
 }
 $("wToday").onclick=()=>{$("absForm").hidden=true;const n=new Date();weekStart=mondayOf(n);selDay=iso(n);closeTask();closeMidi();loadDayExtras();renderWeek()};
@@ -816,13 +830,27 @@ $("tDel").onclick=()=>{if(!editTask)return;if($("tDel").dataset.c!=="1"){$("tDel
 function hsRow(o={}){const div=document.createElement("div");div.className="hs-line";
   div.innerHTML=`<label>OT<input class="hsOt" value="${esc(o.ot||"")}"></label><label>Heures sup<input class="hsH" value="${esc(o.h||"")}" placeholder="1h30"></label><button type="button" aria-label="Retirer">✕</button>`;
   div.querySelector("button").onclick=()=>div.remove();$("hsList").appendChild(div)}
-function loadDayExtras(){const dd=dayDoc(selDay);$("dLieu").value=dd.lieu||"";$("dAbs").value=dd.absence||"";$("hsList").innerHTML="";(dd.hs||[]).forEach(hsRow);$("hsOld").hidden=!(dd.hs||[]).length}
+/* absence : journée, matin, après-midi, ou de telle heure à telle heure (récup d'heures, par exemple) */
+let absDurV="jour";
+function absTxt(dd){if(!dd||!dd.absence)return "";const d=dd.absDuree;
+  return dd.absence+(d==="matin"?" (matin)":d==="am"?" (après-midi)":d==="heures"&&dd.absDe&&dd.absA?` de ${fmtH(toMin(dd.absDe))} à ${fmtH(toMin(dd.absA))} (${fmtH(toMin(dd.absA)-toMin(dd.absDe))})`:"")}
+function absSetDur(v){absDurV=v;$("absDur").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));$("absHBox").hidden=v!=="heures";absCalc()}
+function absCalc(){const s=toMin($("absDe").value),e=toMin($("absA").value);$("absCalc").textContent=absDurV==="heures"&&s!=null&&e>s?"Absence de "+fmtH(e-s)+" · non comptée dans tes heures":""}
+function absSync(){$("absDurBox").hidden=!$("dAbs").value.trim()}
+$("absDur").querySelectorAll("button").forEach(b=>b.onclick=()=>absSetDur(b.dataset.v));
+["absDe","absA"].forEach(i=>$(i).addEventListener("input",absCalc));
+$("dAbs").addEventListener("input",absSync);
+function loadDayExtras(){const dd=dayDoc(selDay);$("dLieu").value=dd.lieu||"";$("dAbs").value=dd.absence||"";
+  friday1620(parseIso(selDay).getDay()===5);setT("absDe",dd.absDe||"");setT("absA",dd.absA||"");absSetDur(dd.absence&&dd.absDuree||"jour");absSync();$("aErr").hidden=true;$("hsList").innerHTML="";(dd.hs||[]).forEach(hsRow);$("hsOld").hidden=!(dd.hs||[]).length}
 function openAbs(){closeTask();closeMidi();loadDayExtras();$("absForm").hidden=false;["addTask","addMidi","copyPrev","addAbs"].forEach(i=>$(i).hidden=true);$("absForm").scrollIntoView({behavior:"smooth",block:"start"})}
 function closeAbs(){if($("absForm").hidden)return;$("absForm").hidden=true;$("addTask").hidden=false;renderWeek()}
 $("addAbs").onclick=openAbs;$("aCancel").onclick=closeAbs;
-$("absSug").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("dAbs").value=b.textContent});
+$("absSug").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("dAbs").value=b.textContent;absSync();
+  // récup d'heures : on choisit ses heures ; sinon la journée entière (modifiable)
+  if(b.textContent==="Récup"){absSetDur("heures");if(!$("absDe").value){const md=midiOf(selDay);setT("absDe",md?md.end:"13:30");setT("absA",parseIso(selDay).getDay()===5?"16:20":"17:15");absCalc()}}
+  else if(absDurV==="heures")absSetDur("jour")});
 /* libellé du bouton : ce qui est déjà saisi pour ce jour */
-function syncAbsBtn(off){const dd=dayDoc(selDay),b=$("addAbs"),x=[dd.absence?"Absence : "+dd.absence:"",dd.lieu?"Lieu : "+dd.lieu:""].filter(Boolean);
+function syncAbsBtn(off){const dd=dayDoc(selDay),b=$("addAbs"),x=[dd.absence?"Absence : "+absTxt(dd):"",dd.lieu?"Lieu : "+dd.lieu:""].filter(Boolean);
   b.textContent=x.length?x.join(" · "):"Absence, autre lieu";b.hidden=off||!$("taskForm").hidden||!$("midiForm").hidden||!$("absForm").hidden}
 
 /* recopier le dernier jour travaillé (la veille, ou vendredi quand on est lundi) */
@@ -838,6 +866,11 @@ $("copyPrev").onclick=()=>{const src=$("copyPrev").dataset.src;if(!src||(dayDoc(
   put("j_"+selDay,dd);const n=dd.tasks.length;const ro=otReopen(dd.tasks.filter(t=>!isAtelier(t)).map(t=>t.ot));
   toast(`${n} intervention${n>1?"s":""} recopiée${n>1?"s":""} : touche-les pour ajuster les heures`+(ro.length?` · OT ${ro.join(", ")} remis dans « À rédiger »`:""))};
 $("dSave").onclick=()=>{const dd=structuredClone(dayDoc(selDay));dd.tasks=dd.tasks||[];dd.lieu=$("dLieu").value.trim();dd.absence=$("dAbs").value.trim();
+  delete dd.absDuree;delete dd.absDe;delete dd.absA;
+  if(dd.absence){dd.absDuree=absDurV;
+    if(absDurV==="heures"){const a=toMin($("absDe").value),b=toMin($("absA").value);
+      if(a==null||b==null||b<=a){$("aErr").textContent="Indique l'heure de début et de fin de l'absence (la fin après le début).";$("aErr").hidden=false;return}
+      dd.absDe=$("absDe").value;dd.absA=$("absA").value}}
   dd.hs=[...$("hsList").querySelectorAll(".hs-line")].map(r=>({ot:r.querySelector(".hsOt").value.trim(),h:r.querySelector(".hsH").value.trim()})).filter(x=>x.ot||x.h);
   put("j_"+selDay,dd);$("absForm").hidden=true;$("addTask").hidden=false;renderWeek();toast("Jour enregistré")};
 
@@ -1008,6 +1041,14 @@ function daySheet(doc,dateKey,dd,p){
     doc.setFontSize(7.6);doc.setFont("helvetica","bold");doc.text("PAUSE MIDI",xs[3]+cols[3][1]/2,cy,MID);doc.setFont("helvetica","normal");
     doc.text(fmtH(toMin(md.end)-toMin(md.start)),xs[5]+cols[5][1]/2,cy,MID);
   }
+  if(dd.absence&&dd.absDuree==="heures"&&dd.absDe&&dd.absA&&toMin(dd.absA)>toMin(dd.absDe)){
+    const si=Math.max(0,Math.min(rows-1,slotIdx(dd.absDe))),ei=Math.max(si+1,Math.min(rows,slotIdx(dd.absA)));
+    const ys=y0+si*rh,ye=y0+ei*rh-.6;
+    doc.setLineWidth(.35);doc.setLineDashPattern([.8,.6],0);doc.line(xs[2]+3,ys+.6,xs[2]+3,ye);doc.line(xs[2]+3,ys+.6,xs[2]+4.2,ys+.6);doc.line(xs[2]+3,ye,xs[2]+4.2,ye);doc.setLineDashPattern([],0);doc.setLineWidth(.3);
+    const cy=y0+(si+Math.floor((ei-si-1)/2)+1)*rh-.8,M2={align:"center"};
+    doc.setFontSize(7.6);doc.setFont("helvetica","bold");doc.text(fit(doc,dd.absence.toUpperCase(),cols[3][1]-2),xs[3]+cols[3][1]/2,cy,M2);doc.setFont("helvetica","normal");
+    if(ei-si>=2){doc.setFontSize(6);doc.setTextColor(90);doc.text(`${dd.absDe.replace(":","h")} - ${dd.absA.replace(":","h")}`,xs[3]+cols[3][1]/2,cy+rh,M2);doc.setTextColor(0);doc.setFontSize(7.6)}
+  }
   const MID={align:"center"},onLine=k=>y0+(k+1)*rh-.8;
   const rg=x=>{const a=Math.max(0,Math.min(rows-1,slotIdx(x.start)));return [a,Math.max(a+1,Math.min(rows,lastRow(x)))]};
   segs.forEach(t=>{
@@ -1041,7 +1082,7 @@ function daySheet(doc,dateKey,dd,p){
   doc.setFontSize(10.5);doc.text(tot?fmtH(tot):"",xs[6]+cols[6][1]/2,bot+4.9,MID);doc.setFont("helvetica","normal");
   // pied
   const fy=bot+14;doc.setFontSize(9.5);
-  doc.text("Absence motif :",X+20,fy);doc.setFont("helvetica","bold");doc.text(fit(doc,dd.absence||"",80),X+20+doc.getTextWidth("Absence motif :")+1.5,fy);doc.setFont("helvetica","normal");
+  doc.text("Absence motif :",X+20,fy);doc.setFont("helvetica","bold");doc.text(fit(doc,absTxt(dd),130),X+20+doc.getTextWidth("Absence motif :")+1.5,fy);doc.setFont("helvetica","normal");
   const hx=X+20,hy=fy+5,hw1=22,hw2=66,hr=5.4;doc.rect(hx,hy,hw1+hw2,hr*5);doc.line(hx+hw1,hy,hx+hw1,hy+hr*5);
   for(let i=1;i<5;i++)doc.line(hx,hy+i*hr,hx+hw1+hw2,hy+i*hr);
   doc.setFontSize(8.5);doc.text("OT",hx+hw1/2,hy+3.8,MID);doc.text("Heure supplémentaires :",hx+hw1+hw2/2,hy+3.8,MID);
@@ -1588,17 +1629,22 @@ function renderTimeline(){const box=$("dayTl");if(!box)return;const dd=dayDoc(se
   const otc={};let ci=0;const colOf=t=>{if(/atelier/i.test((t.ot||"")+" "+(t.client||"")))return "var(--tl-atelier)";const key=t.ot||t.client||t.id;if(!(key in otc))otc[key]=["var(--tl1)","var(--tl2)","var(--tl3)","var(--tl4)"][ci++%4];return otc[key]};
   let h='<div class="tl-track">';
   if(md&&toMin(md.end)>toMin(md.start))h+=`<button type="button" class="tl-blk midi" data-id="__midi" style="left:${P(toMin(md.start))};width:${W(toMin(md.start),toMin(md.end))}" title="Pause midi">midi</button>`;
+  if(dd.absence&&dd.absDuree==="heures"&&dd.absDe&&dd.absA&&toMin(dd.absA)>toMin(dd.absDe))h+=`<button type="button" class="tl-blk abs" data-id="__abs" style="left:${P(toMin(dd.absDe))};width:${W(toMin(dd.absDe),toMin(dd.absA))}" title="${esc(absTxt(dd))}">${esc(dd.absence.toLowerCase())}</button>`;
   [...tasks].sort((x,y)=>toMin(x.start)-toMin(y.start)).forEach(t=>{const s=toMin(t.start),e=toMin(t.end);
     // la pause midi coupe visuellement l'intervention
     const parts=md&&s<toMin(md.start)&&e>toMin(md.end)?[[s,toMin(md.start)],[toMin(md.end),e]]:[[s,e]];
     parts.forEach(([x,y])=>{h+=`<button type="button" class="tl-blk" data-id="${esc(t.id)}" style="left:${P(x)};width:${W(x,y)};background:${colOf(t)}" title="${esc((t.client||"").replace(/\n/g," "))} ${esc(t.start)}–${esc(t.end)}">${t.ot?esc(t.ot):esc((t.client||"").split("\n")[0])}</button>`})});
   h+='</div><div class="tl-scale">';for(let m=a+60;m<b;m+=120)h+=`<span style="left:${P(m)}">${m/60}h</span>`;h+="</div>";
   // trous dans la journée (hors pause midi)
-  const segs=[...tasks.map(t=>[toMin(t.start),toMin(t.end)])];if(md)segs.push([toMin(md.start),toMin(md.end)]);segs.sort((x,y)=>x[0]-y[0]);
+  const segs=[...tasks.map(t=>[toMin(t.start),toMin(t.end)])];if(md)segs.push([toMin(md.start),toMin(md.end)]);
+  if(dd.absence&&dd.absDuree==="heures"&&dd.absDe&&dd.absA)segs.push([toMin(dd.absDe),toMin(dd.absA)]);
+  if(dd.absence&&md&&dd.absDuree==="matin")segs.push([Math.min(a,toMin(md.start)),toMin(md.start)]);
+  if(dd.absence&&md&&dd.absDuree==="am")segs.push([toMin(md.end),Math.max(b,toMin(md.end))]);
+  segs.sort((x,y)=>x[0]-y[0]);
   let gaps=[],end=segs[0][1];for(let i=1;i<segs.length;i++){if(segs[i][0]>end+5)gaps.push(fmtH(segs[i][0]-end)+" entre "+fmtH(end)+" et "+fmtH(segs[i][0]));end=Math.max(end,segs[i][1])}
   if(gaps.length)h+=`<div class="tl-gap">Trou : ${gaps.join(" · ")}</div>`;
   box.innerHTML=h;
-  box.querySelectorAll(".tl-blk").forEach(el=>el.onclick=()=>el.dataset.id==="__midi"?openMidi():openTask((dayDoc(selDay).tasks||[]).find(t=>t.id===el.dataset.id)))}
+  box.querySelectorAll(".tl-blk").forEach(el=>el.onclick=()=>el.dataset.id==="__abs"?openAbs():el.dataset.id==="__midi"?openMidi():openTask((dayDoc(selDay).tasks||[]).find(t=>t.id===el.dataset.id)))}
 {const rw2=renderWeek;renderWeek=function(...a){const r=rw2.apply(this,a);try{renderSummary();renderTimeline()}catch(e){}return r}}
 
 /* ---------- barre d'actions, confirmations animées, transitions ---------- */

@@ -660,3 +660,65 @@ test("semaine : jours vides sans tiret, total de la semaine affiché une seule f
   expect(valeurs.filter(v => v === "")).toHaveLength(6);
   await expect(page.locator("#wInfo")).toHaveText("");
 });
+
+// ce qui est écrit sur les feuilles de la semaine
+const textesFeuille = page => page.evaluate(() => { const out = []; weekDoc(() => { const d = new window.jspdf.jsPDF({ unit: "mm", format: "a4" }); const t = d.text.bind(d); d.text = (s, ...a) => { out.push(String(s)); return t(s, ...a); }; return d; }); return out; });
+
+test("absence : congé d'une demi-journée (matin), affiché dans la journée et imprimé", async ({ page }) => {
+  const compte = nouveauCompte();
+  await ouvrir(page, compte);
+  await page.click("#addAbs");
+  await expect(page.locator("#absDurBox")).toBeHidden(); // pas de motif : pas de durée à choisir
+  await page.click("#absSug >> text=Congé");
+  await expect(page.locator("#absDur button[data-v=jour]")).toHaveAttribute("aria-pressed", "true"); // journée par défaut
+  await page.click("#absDur button[data-v=matin]");
+  await page.click("#dSave");
+  expect(compte.docs.get("j_2026-03-10")).toMatchObject({ absence: "Congé", absDuree: "matin" });
+  await expect(page.locator("#addAbs")).toHaveText("Absence : Congé (matin)");
+  await expect(page.locator("#tasks .task.abs")).toContainText("Matin");
+  // l'après-midi travaillé reste saisissable normalement
+  await page.click("#addTask");
+  await page.selectOption("#tStart", "13:30");
+  await page.selectOption("#tEnd", "17:15");
+  await page.fill("#tClient", "GAEC DU TEST");
+  await page.click("#tSave");
+  await expect(page.locator("#dTotal")).toContainText("3h45");
+  expect(await textesFeuille(page)).toContain("Congé (matin)");
+});
+
+test("absence : récup d'heures, on choisit ses heures, non comptées, dans la frise et sur la feuille", async ({ page }) => {
+  const compte = nouveauCompte();
+  await ouvrir(page, compte);
+  await saisirIntervention(page, "GAEC DU TEST"); // 8h-10h
+  await page.click("#addAbs");
+  await page.click("#absSug >> text=Récup");
+  await expect(page.locator("#absDur button[data-v=heures]")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#absHBox")).toBeVisible();
+  // fin avant le début : refusé
+  await page.selectOption("#absDe", "16:00");
+  await page.selectOption("#absA", "14:00");
+  await page.click("#dSave");
+  await expect(page.locator("#aErr")).toBeVisible();
+  await page.selectOption("#absDe", "14:00");
+  await page.selectOption("#absA", "16:30");
+  await expect(page.locator("#absCalc")).toContainText("2h30");
+  await page.click("#dSave");
+  expect(compte.docs.get("j_2026-03-10")).toMatchObject({ absence: "Récup", absDuree: "heures", absDe: "14:00", absA: "16:30" });
+  await expect(page.locator("#addAbs")).toHaveText("Absence : Récup de 14h00 à 16h30 (2h30)");
+  await expect(page.locator("#dTotal")).toContainText("2h00"); // la récup n'est pas comptée comme du travail
+  await expect(page.locator("#dayTl .tl-blk.abs")).toHaveCount(1);
+  const textes = await textesFeuille(page);
+  expect(textes).toContain("Récup de 14h00 à 16h30 (2h30)");
+  expect(textes).toContain("RÉCUP");
+  // retour au formulaire : tout est relu
+  await page.click("#tasks .task.abs");
+  await expect(page.locator("#absDe")).toHaveValue("14:00");
+  await expect(page.locator("#absA")).toHaveValue("16:30");
+  // effacer le motif efface aussi la durée
+  await page.fill("#dAbs", "");
+  await page.click("#dSave");
+  const j = compte.docs.get("j_2026-03-10");
+  expect(j.absence).toBe("");
+  expect(j.absDuree).toBeUndefined();
+  expect(j.absDe).toBeUndefined();
+});

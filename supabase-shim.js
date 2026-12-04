@@ -182,7 +182,7 @@
     if (k.startsWith("j_")) return /^j_\d{4}-\d{2}-\d{2}$/.test(k)
       && (v.tasks == null || Array.isArray(v.tasks) && v.tasks.every(t => isObj(t) && isStr(t.start) && isStr(t.end) && (isStr(t.ot) || typeof t.ot === "number") && isStr(t.client) && isStr(t.mat)))
       && (v.hs == null || Array.isArray(v.hs) && v.hs.every(h => isObj(h) && isStr(h.ot) && isStr(h.h)))
-      && (v.midi == null || isObj(v.midi) && isStr(v.midi.start) && isStr(v.midi.end)) && isStr(v.lieu) && isStr(v.absence);
+      && (v.midi == null || isObj(v.midi) && isStr(v.midi.start) && isStr(v.midi.end)) && isStr(v.lieu) && isStr(v.absence) && isStr(v.absDuree) && isStr(v.absDe) && isStr(v.absA);
     if (k.startsWith("f_")) return typeof v.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v.date) && isStr(v.cat) && isStr(v.ot) && isStr(v.obs) && isStr(v.commerce);
     if (k === "profil") return ["prenom", "nom", "matricule", "lieu", "lieuFrais"].every(f => isStr(v[f])) && (v.midi == null || isObj(v.midi) && isStr(v.midi.start) && isStr(v.midi.end));
     return true;
