@@ -1044,13 +1044,13 @@ function daySheet(doc,dateKey,dd,p){
     doc.setFontSize(7.6);doc.setFont("helvetica","bold");doc.text("PAUSE MIDI",xs[3]+cols[3][1]/2,cy,MID);doc.setFont("helvetica","normal");
     doc.text(fmtH(toMin(md.end)-toMin(md.start)),xs[5]+cols[5][1]/2,cy,MID);
   }
+  // absence : même trait que les interventions (de la ligne de début jusqu'à la ligne de l'heure de fin)
   absBlocks(dateKey,dd).forEach(([de,a])=>{
-    const si=Math.max(0,Math.min(rows-1,slotIdx(de))),ei=Math.max(si+1,Math.min(rows,slotIdx(a)));
-    const ys=y0+si*rh,ye=y0+ei*rh-.6;
-    doc.setLineWidth(.35);doc.setLineDashPattern([.8,.6],0);doc.line(xs[2]+3,ys+.6,xs[2]+3,ye);doc.line(xs[2]+3,ys+.6,xs[2]+4.2,ys+.6);doc.line(xs[2]+3,ye,xs[2]+4.2,ye);doc.setLineDashPattern([],0);doc.setLineWidth(.3);
-    const cy=y0+(si+Math.floor((ei-si-1)/2)+1)*rh-.8,M2={align:"center"};
+    const si=Math.max(0,Math.min(rows-1,slotIdx(de))),ei=Math.max(si+1,Math.min(rows,lastRow({end:a})));
+    const ys=y0+si*rh,ye=y0+ei*rh,n=ei-si,mid=si+Math.floor((n-1)/2),cy=y0+(mid+1)*rh-.8,M2={align:"center"};
+    doc.setLineWidth(.35);doc.line(xs[2]+1.2,ys+.6,xs[2]+1.2,ye-.6);doc.line(xs[2]+1.2,ys+.6,xs[2]+2.4,ys+.6);doc.line(xs[2]+1.2,ye-.6,xs[2]+2.4,ye-.6);doc.setLineWidth(.3);
     doc.setFontSize(7.6);doc.setFont("helvetica","bold");doc.text(fit(doc,"ABSENCE : "+dd.absence.toUpperCase(),cols[3][1]-2),xs[3]+cols[3][1]/2,cy,M2);doc.setFont("helvetica","normal");
-    if(ei-si>=2){doc.setFontSize(6);doc.setTextColor(90);doc.text(`${de.replace(":","h")} - ${a.replace(":","h")}`,xs[3]+cols[3][1]/2,cy+rh,M2);doc.setTextColor(0);doc.setFontSize(7.6)}
+    if(n>=3){doc.setFontSize(6);doc.setTextColor(90);doc.text(`${de.replace(":","h")} - ${a.replace(":","h")}`,xs[3]+cols[3][1]/2,cy+rh,M2);doc.setTextColor(0);doc.setFontSize(7.6)}
   });
   const MID={align:"center"},onLine=k=>y0+(k+1)*rh-.8;
   const rg=x=>{const a=Math.max(0,Math.min(rows-1,slotIdx(x.start)));return [a,Math.max(a+1,Math.min(rows,lastRow(x)))]};
