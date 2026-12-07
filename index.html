@@ -1845,11 +1845,20 @@ const SHEETS={taskForm:"tCancel",midiForm:"mCancel",absForm:"aCancel"};
 const sync=()=>{const open=Object.keys(SHEETS).find(id=>!$(id).hidden);document.body.classList.toggle("sheet-open",!!open);bg.dataset.f=open||""};
 new MutationObserver(sync).observe($("vHeures"),{attributes:true,subtree:true,attributeFilter:["hidden"]});
 bg.onclick=()=>{const f=bg.dataset.f;if(f)$(SHEETS[f]).click()};
-// petite poignée en haut de chaque feuille, qu'on peut tirer vers le bas pour fermer
+// comme sur iPhone : on ferme une feuille en la descendant avec le doigt, n'importe où dessus (quand elle est remontée tout en haut)
 Object.entries(SHEETS).forEach(([id,c])=>{const f=$(id),g=document.createElement("i");g.className="grab";f.prepend(g);
-  let y0=null;g.addEventListener("touchstart",e=>{y0=e.touches[0].clientY},{passive:true});
-  g.addEventListener("touchmove",e=>{if(y0==null)return;const d=Math.max(0,e.touches[0].clientY-y0);f.style.transform=`translateY(${d}px)`;f.style.transition="none"},{passive:true});
-  g.addEventListener("touchend",e=>{if(y0==null)return;const d=e.changedTouches[0].clientY-y0;y0=null;f.style.transition="";f.style.transform="";if(d>90)$(c).click()})});
+  let s=null;const reset=()=>{f.style.transition="";f.style.transform="";bg.style.opacity="";bg.style.transition=""};
+  f.addEventListener("touchstart",e=>{if(e.touches.length>1){s=null;return}const t=e.touches[0];s={x:t.clientX,y:t.clientY,ly:t.clientY,lt:e.timeStamp,v:0,d:0,drag:false}},{passive:true});
+  f.addEventListener("touchmove",e=>{if(!s)return;const t=e.touches[0],dx=t.clientX-s.x,dy=t.clientY-s.y;
+    if(!s.drag){if(f.scrollTop>0||dy<-8||(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy))){s=null;return}
+      if(dy<8)return;s.drag=true;s.y=t.clientY;f.style.transition="none";bg.style.transition="none"}
+    e.preventDefault();s.d=Math.max(0,t.clientY-s.y);const dt=e.timeStamp-s.lt;if(dt>0)s.v=(t.clientY-s.ly)/dt;s.ly=t.clientY;s.lt=e.timeStamp;
+    f.style.transform=`translateY(${s.d}px)`;bg.style.opacity=String(Math.max(0,1-s.d/f.offsetHeight))},{passive:false});
+  const end=()=>{if(!s)return;const {drag,d,v}=s;s=null;if(!drag)return;
+    if(d>Math.min(140,f.offsetHeight*.3)||(v>.5&&d>30)){f.style.transition="transform .22s ease-in";bg.style.transition="opacity .22s ease-in";f.style.transform="translateY(100%)";bg.style.opacity="0";
+      setTimeout(()=>{$(c).click();reset()},200)}
+    else reset()};
+  f.addEventListener("touchend",end);f.addEventListener("touchcancel",end)});
 // petit retour au toucher sur Android quand on enregistre
 document.addEventListener("click",e=>{if(e.target.closest(".btn.primary,.abar .main"))navigator.vibrate?.(8)});
 // au démarrage
