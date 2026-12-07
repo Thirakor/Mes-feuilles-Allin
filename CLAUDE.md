@@ -30,7 +30,11 @@ Les deux partagent la même partie « heures » : **une correction faite dans l'
 - Heures sup dans chaque intervention ; bouton « Absence » (motif + Journée / Matin / Après-midi / Heures, « Récup » en heures) ; plus de « Lieu du jour ».
   Sur la feuille, l'absence est écrite dans la grille (même trait que les interventions) : journée 8h15 → 17h15 (16h20 le vendredi), matin 8h15 → pause midi, après-midi pause midi → fin de journée.
 - Feuille PDF identique à la feuille papier (une case par quart d'heure, 07h15 → 19h45).
-- Design commun avec Mes heures (bloc semaine sombre, rouge Allin `--action` pour les actions, polices embarquées).
+- Design commun avec Mes heures, « clair & aéré » (déc. 2026) : cartes blanches très arrondies à ombre douce, en-tête et barre du bas en verre dépoli,
+  onglets et actions en dégradé rouge Allin (`--action`), polices embarquées. Variables `--fill`, `--tile`, `--glass`, `--sh` (clair/sombre).
+- Animations (même code que Mes heures, fin du `<style>` et dernier bloc du `<script>`) : barres de la semaine qui poussent, totaux qui défilent, semaine qui glisse,
+  interventions en cascade, la nouvelle s'allume en rose, glisser du doigt (semaine / jour), formulaires d'heures en feuille qui monte du bas
+  (toucher le fond ou tirer la poignée = Annuler). Coupé si le téléphone demande moins d'animations.
 - Pas de bandeau d'installation ni de fiche d'installation ici (appli perso, données aussi dans le compte).
 
 ## Tests

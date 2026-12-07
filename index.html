@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://srvvyorzcarlngoxbdgh.supabase.co wss://srvvyorzcarlngoxbdgh.supabase.co blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Mes feuilles Allin</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><meta name="theme-color" content="#17201b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Mes feuilles"></head><body>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://srvvyorzcarlngoxbdgh.supabase.co wss://srvvyorzcarlngoxbdgh.supabase.co blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Mes feuilles Allin</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#18212a" media="(prefers-color-scheme: dark)"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Mes feuilles"></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* polices embarquées : rien n'est demandé à Google, et tout marche hors ligne dès la 1re ouverture */
@@ -303,6 +303,110 @@ main section:not([hidden]){animation:fadeUp .22s ease}
 .toast .ok svg{width:16px;height:16px;stroke:#fff;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;animation:drawCheck .35s .12s ease forwards}
 @media (prefers-reduced-motion:reduce){main section:not([hidden]),.card.swap,.toast:not([hidden]),.toast .ok,.toast .ok svg{animation:none}.toast .ok svg{stroke-dashoffset:0}}
 .status{font-size:13px;color:var(--muted);text-align:center}
+/* ===== Animations : appuis, barres qui poussent, semaine qui glisse, formulaires en feuille qui monte du bas ===== */
+:root{--spring:cubic-bezier(.2,.9,.25,1.15);--ease:cubic-bezier(.2,.8,.2,1)}
+.btn,.abar button,.icon-btn,.day,.task,.brand button,.today-btn,.seg button,.sug button,.tl-blk{transition:transform .18s var(--ease),background-color .25s ease,color .25s ease,box-shadow .25s ease,opacity .2s}
+.btn:active,.abar button:active,.icon-btn:active,.brand button:active,.sug button:active,.seg button:active{transform:scale(.96)}
+.task:active{transform:scale(.985)}
+.day:active{transform:scale(.92)}
+.day i.mb u{transition:height .7s var(--spring)!important}
+.day.sel{transition:background-color .3s ease,box-shadow .3s ease}
+@keyframes slR{from{opacity:0;transform:translateX(34px)}to{opacity:1;transform:none}}
+@keyframes slL{from{opacity:0;transform:translateX(-34px)}to{opacity:1;transform:none}}
+.sl-r{animation:slR .38s var(--ease)}.sl-l{animation:slL .38s var(--ease)}
+.in-r{animation:slR .32s var(--ease)}.in-l{animation:slL .32s var(--ease)}
+@keyframes aIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.task.a-in{animation:aIn .42s var(--ease) both}
+@keyframes aPop{0%{opacity:0;transform:scale(.9);background-color:var(--red-soft)}12%{opacity:1;transform:scale(1.02)}20%{transform:none}55%{background-color:var(--red-soft)}}
+.task.a-pop{animation:aPop 2.2s var(--ease) both}
+@keyframes aGrow{from{transform:scaleX(0);opacity:.3}to{transform:none;opacity:1}}
+.tl-blk.a-grow{animation:aGrow .5s var(--ease) both;transform-origin:left center}
+/* feuille qui monte du bas */
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+#taskForm:not([hidden]),#midiForm:not([hidden]),#absForm:not([hidden]){position:fixed;left:0;right:0;bottom:0;z-index:41;margin:0 auto;max-width:640px;max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain;
+  border-radius:24px 24px 0 0;padding:8px 18px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px rgba(10,15,20,.25);animation:sheetUp .42s var(--ease);transition:transform .3s var(--ease)}
+.grab{display:block;width:42px;height:5px;border-radius:99px;background:var(--line);margin:4px auto 2px;flex:none;padding:8px 40px;background-clip:content-box;box-sizing:content-box;touch-action:none}
+.sheet-bg{position:fixed;inset:0;z-index:40;background:rgba(10,15,20,.45);opacity:0;pointer-events:none;transition:opacity .3s ease;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+body.sheet-open .sheet-bg{opacity:1;pointer-events:auto}
+body.sheet-open{overflow:hidden}
+body.sheet-open .abar{transform:translateY(110%)}
+.abar{transition:transform .3s var(--ease)}
+/* toast qui rebondit */
+@keyframes toastIn{0%{opacity:0;transform:translate(-50%,24px) scale(.9)}60%{opacity:1;transform:translate(-50%,-4px) scale(1.02)}100%{transform:translate(-50%,0)}}
+.toast:not([hidden]){animation:toastIn .45s var(--ease)}
+@media (prefers-reduced-motion:reduce){.sl-r,.sl-l,.in-r,.in-l,.task.a-in,.task.a-pop,.tl-blk.a-grow,#taskForm,#midiForm,#absForm{animation:none!important}.day i.mb u{transition:none!important}}
+
+/* ===== Design « clair & aéré » : cartes arrondies, ombres douces, en-tête et barre du bas en verre dépoli ===== */
+:root{--bg:#f3f4f6;--line:#e3e7eb;--fill:#f1f3f5;--tile:#f6f7f9;--tile-2:#eceef1;--glass:rgba(255,255,255,.8);--track:#eff1f4;
+  --sh:0 1px 2px rgba(16,24,32,.04),0 8px 28px -6px rgba(16,24,32,.10);--sh-bar:0 12px 32px -8px rgba(16,24,32,.25);
+  --grad-red:linear-gradient(180deg,#d6463e,#bd2c25);--grad-slate:linear-gradient(180deg,#8fa9bf,#5d7c96)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--fill:#202b35;--tile:#1d2731;--tile-2:#18212a;--glass:rgba(24,33,42,.82);--track:#202b35;
+  --sh:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px -10px rgba(0,0,0,.6);--sh-bar:0 12px 32px -8px rgba(0,0,0,.6);--grad-slate:linear-gradient(180deg,#9cb8cf,#6d8ba4)}}
+:root[data-theme="dark"]{--fill:#202b35;--tile:#1d2731;--tile-2:#18212a;--glass:rgba(24,33,42,.82);--track:#202b35;
+  --sh:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px -10px rgba(0,0,0,.6);--sh-bar:0 12px 32px -8px rgba(0,0,0,.6);--grad-slate:linear-gradient(180deg,#9cb8cf,#6d8ba4)}
+body::before{background:var(--surface)}
+header.top{background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);color:var(--ink);border-bottom:1px solid var(--line)}
+.brand .logo{background:#fff;padding:4px 6px}
+.brand button{border:0;background:var(--fill);color:var(--ink)}
+.wrap{gap:18px;padding-top:18px}
+/* semaine */
+.panel{background:var(--surface);color:var(--ink);border-radius:26px;box-shadow:var(--sh);padding:16px 14px}
+.panel .nav h2{color:var(--ink);font-size:20px;letter-spacing:.04em;text-transform:uppercase}
+.panel .nav .lbl small{color:var(--muted)}
+.panel .icon-btn{background:var(--fill);border:0;color:var(--ink)}
+.panel .today-btn{background:var(--red-soft);color:var(--red)}
+.wk-tot b{color:var(--ink);font-size:52px}
+.wk-tot span{color:var(--muted)}
+.days{border-top:0;padding-top:6px}
+.day{color:var(--ink)}
+.day b,.day span,.day .fl{color:var(--muted)}
+.day em.hv{color:var(--ink)}
+.day i.mb{background:var(--track);width:26px;height:64px;border-radius:9px}
+.day i.mb u{background:var(--grad-slate);border-radius:9px}
+.day.sel{background:var(--red-soft);box-shadow:none}
+.day.sel b,.day.sel span,.day.sel em.hv{color:var(--red)}
+.day.sel i.mb{background:var(--surface)}
+.day.sel i.mb u{background:var(--grad-red);box-shadow:0 4px 12px -2px rgba(194,49,42,.5)}
+.day.fer i.mb{background:none;box-shadow:inset 0 0 0 1.5px var(--line)}
+.day.fer.sel{background:var(--red-soft)}
+/* cartes */
+.card{border:0;border-radius:26px;box-shadow:var(--sh);padding:18px}
+#dTitle{font-size:24px}
+.tl-track{background:var(--fill);border:0;border-radius:12px;height:34px}
+.tl-blk{border-radius:8px;top:4px;bottom:4px;line-height:26px}
+.tasks{gap:8px}
+.task{background:var(--tile);border:0!important;border-radius:16px;padding:12px 14px;position:relative;overflow:hidden}
+#tasks .task{grid-template-columns:64px 1fr auto}
+.task:not(.midi)::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;background:var(--slate)}
+.task.midi{background:repeating-linear-gradient(135deg,var(--tile) 0 8px,var(--tile-2) 8px 16px)}
+.task .d{color:var(--slate)}
+.total{background:none;margin:2px 0 0;padding:6px 2px 0;border-top:1px dashed var(--line)}
+.total b{color:var(--red);font-size:34px}
+.rc-day,.hs-line button{background:var(--tile);border-color:transparent;border-radius:12px}
+.sum div{border-radius:16px}
+.sum .all{background:var(--grad-red)}
+/* boutons et champs */
+.btn{border-radius:16px;border-color:transparent;background:var(--fill)}
+.btn.primary,.btn.rose{background:var(--grad-red);border-color:transparent;box-shadow:0 10px 22px -10px rgba(194,49,42,.8),inset 0 1px 0 rgba(255,255,255,.2)}
+.btn.ghost{background:none;border-color:var(--line)}
+input,select,textarea{background:var(--fill);border-color:transparent;border-radius:12px;transition:box-shadow .2s,background-color .2s}
+input:focus,select:focus,textarea:focus{outline:0;background:var(--surface);box-shadow:0 0 0 2px var(--red),0 0 0 6px var(--red-soft)}
+.seg{background:var(--fill);border:0;border-radius:14px}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 2px 8px rgba(16,24,32,.12)}
+.sug button{background:var(--fill);border-color:transparent}
+.bk-remind{border:0;border-radius:22px;box-shadow:var(--sh);border-left:5px solid #e8b83a}
+/* barre d'actions flottante, en verre */
+.abar{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:0;border:0;border-radius:24px;max-width:616px;margin:0 auto;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:var(--sh-bar)}
+.abar-in{padding:8px}
+.abar button{border:0;background:transparent;border-radius:18px;min-height:52px}
+.abar button.main{background:var(--grad-red);box-shadow:0 8px 18px -8px rgba(194,49,42,.9)}
+body.has-bar .wrap{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+body.has-bar .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.toast{border-radius:18px}
+/* onglets du haut, sur l'en-tête clair */
+.tabs{background:var(--fill);border-radius:16px}
+.tabs button{color:var(--muted);border-radius:12px}
+.tabs button[aria-selected="true"]{background:var(--grad-red);color:#fff;box-shadow:0 6px 14px -6px rgba(194,49,42,.8)}
 </style>
 
 <header class="top"><div class="in">
@@ -1686,6 +1790,72 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)return;cons
 loadDayExtras();
 initStore();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+/* ---------- animations : compteurs, cascade, glisser du doigt, formulaires en feuille ---------- */
+(()=>{
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const toM=s=>{const m=/(\d+)h(\d\d)/.exec(s||"");return m?+m[1]*60+ +m[2]:0};
+function count(el,from,to,dur=650){if(!el)return;cancelAnimationFrame(el._raf);if(RM||from===to){el.textContent=fmtH(to);return}
+  const t0=performance.now();el.textContent=fmtH(from);
+  const step=now=>{const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,3);el.textContent=fmtH(from+(to-from)*e);if(p<1)el._raf=requestAnimationFrame(step)};
+  el._raf=requestAnimationFrame(step)}
+const replay=(el,cls)=>{if(!el)return;el.classList.remove("sl-l","sl-r","in-l","in-r");void el.offsetWidth;el.classList.add(cls)};
+const fresh=new Map();let saveT=-1e9;
+// seule une intervention qu'on vient d'enregistrer s'allume (pas celles qui arrivent du compte ou de la sauvegarde)
+document.addEventListener("click",e=>{if(e.target.closest("#tSave,#copyPrev"))saveT=performance.now()},true);
+let lastWeek=null,lastDay=null,prevH=[],prevIds=new Set(),prevWk=0,prevDt=0;
+const rw=renderWeek;
+renderWeek=function(...a){const r=rw.apply(this,a);try{post()}catch(e){console.error(e)}return r};
+function post(){
+  const wk=iso(weekStart),first=lastWeek===null,dir=first?0:wk>lastWeek?1:wk<lastWeek?-1:0,dayChanged=lastDay!==selDay;
+  // 1. barres de la semaine : elles poussent (depuis 0 quand on arrive sur une semaine)
+  const us=[...document.querySelectorAll("#days i.mb u")],tg=us.map(u=>u.style.height);
+  us.forEach((u,i)=>{u.style.transition="none";u.style.height=(first||dir)?"0%":(prevH[i]||"0%")});
+  document.body.offsetWidth;
+  us.forEach((u,i)=>{u.style.transition="";u.style.transitionDelay=(first||dir)?(80+i*45)+"ms":"0ms";u.style.height=tg[i]});prevH=tg;
+  // 2. la semaine glisse dans le sens du changement
+  if(dir){const p=document.querySelector(".panel");[$("days"),$("sumBar"),p.querySelector(".nav .lbl")].forEach(el=>replay(el,dir>0?"sl-r":"sl-l"))}
+  // 3. compteurs qui défilent
+  const wb=document.querySelector(".wk-tot b");if(wb){const to=toM(wb.textContent);count(wb,first?0:prevWk,to,800);prevWk=to}
+  const dt=$("dTotal"),to2=toM(dt.textContent);count(dt,dayChanged?0:prevDt,to2);prevDt=to2;
+  // 4. interventions : en cascade quand on change de jour, la nouvelle « pop » quand on l'ajoute
+  const items=[...document.querySelectorAll("#tasks .task")];
+  const now=performance.now();if(dayChanged)fresh.clear();
+  items.forEach((b,i)=>{const id=b.dataset.id;if(dayChanged){b.style.animationDelay=(60+i*60)+"ms";b.classList.add("a-in");return}
+    if(!prevIds.has(id)&&!fresh.has(id)&&now-saveT<3000)fresh.set(id,now);
+    const t=fresh.get(id);if(t!=null&&now-t<2200){b.classList.add("a-pop");b.style.animationDelay=-(now-t)+"ms"}});
+  prevIds=new Set(items.map(b=>b.dataset.id));
+  if(dayChanged){document.querySelectorAll("#dayTl .tl-blk").forEach((b,i)=>{b.style.animationDelay=(i*55)+"ms";b.classList.add("a-grow")});
+    const card=$("tasks").closest(".card");card.classList.remove("swap");
+    if(!first&&!dir&&lastDay)replay(card,selDay>lastDay?"in-r":"in-l")}
+  lastWeek=wk;lastDay=selDay;
+  if(window.afterRender)window.afterRender({dayChanged,dir,first});
+}
+// glisser le doigt : sur la semaine = semaine suivante/précédente ; sur la journée = jour suivant/précédent
+const noForm=()=>$("taskForm").hidden&&$("midiForm").hidden&&$("absForm").hidden;
+function swipe(el,next,prev){let x0=null,y0,t0;
+  el.addEventListener("touchstart",e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now()},{passive:true});
+  el.addEventListener("touchend",e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
+    if(noForm()&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.6&&Date.now()-t0<700)(dx<0?next:prev)()},{passive:true})}
+swipe(document.querySelector(".panel"),()=>$("wNext").click(),()=>$("wPrev").click());
+const dayStep=s=>{const c=document.querySelector("#days .day.sel"),n=s>0?c?.nextElementSibling:c?.previousElementSibling;n?.click()};
+swipe($("tasks").closest(".card"),()=>dayStep(1),()=>dayStep(-1));
+// formulaires en « feuille » qui monte du bas, fond assombri ; toucher le fond = Annuler
+const bg=document.createElement("div");bg.className="sheet-bg";document.body.appendChild(bg);
+const SHEETS={taskForm:"tCancel",midiForm:"mCancel",absForm:"aCancel"};
+const sync=()=>{const open=Object.keys(SHEETS).find(id=>!$(id).hidden);document.body.classList.toggle("sheet-open",!!open);bg.dataset.f=open||""};
+new MutationObserver(sync).observe($("vHeures"),{attributes:true,subtree:true,attributeFilter:["hidden"]});
+bg.onclick=()=>{const f=bg.dataset.f;if(f)$(SHEETS[f]).click()};
+// petite poignée en haut de chaque feuille, qu'on peut tirer vers le bas pour fermer
+Object.entries(SHEETS).forEach(([id,c])=>{const f=$(id),g=document.createElement("i");g.className="grab";f.prepend(g);
+  let y0=null;g.addEventListener("touchstart",e=>{y0=e.touches[0].clientY},{passive:true});
+  g.addEventListener("touchmove",e=>{if(y0==null)return;const d=Math.max(0,e.touches[0].clientY-y0);f.style.transform=`translateY(${d}px)`;f.style.transition="none"},{passive:true});
+  g.addEventListener("touchend",e=>{if(y0==null)return;const d=e.changedTouches[0].clientY-y0;y0=null;f.style.transition="";f.style.transform="";if(d>90)$(c).click()})});
+// petit retour au toucher sur Android quand on enregistre
+document.addEventListener("click",e=>{if(e.target.closest(".btn.primary,.abar .main"))navigator.vibrate?.(8)});
+// au démarrage
+if(view==="H")renderWeek();
+})();
+
 </script>
 
 </body></html>
