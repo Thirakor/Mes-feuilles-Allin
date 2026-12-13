@@ -1,0 +1,28 @@
+# Réglages du détecteur de clés : les règles habituelles de gitleaks,
+# sauf la clé « publishable » de Supabase, qui est publique par conception (comme une adresse).
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Clé publishable Supabase : publique, faite pour être dans la page"
+regexTarget = "line"
+regexes = ['''sb_publishable_[A-Za-z0-9_-]+''']
+
+# Règles en plus, pour les clés de cette appli (au cas où les règles habituelles les rateraient)
+[[rules]]
+id = "cle-anthropic"
+description = "Clé API Anthropic (Claude)"
+regex = '''sk-ant-[A-Za-z0-9_-]{20,}'''
+keywords = ["sk-ant-"]
+
+[[rules]]
+id = "cle-secrete-supabase"
+description = "Clé secrète Supabase (donne tous les droits sur la base)"
+regex = '''sb_secret_[A-Za-z0-9_-]{10,}'''
+keywords = ["sb_secret_"]
+
+[[rules]]
+id = "cle-service-role-supabase"
+description = "Ancienne clé service_role Supabase (jeton qui contient service_role)"
+regex = '''eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]*c2VydmljZV9yb2xl[A-Za-z0-9_-]*\.[A-Za-z0-9_-]+'''
+keywords = ["eyJ"]
