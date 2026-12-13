@@ -20,6 +20,7 @@ Les deux partagent la même partie « heures » : **une correction faite dans l'
 - `sw.js` : hors ligne (copie gardée au bout de 3 s si le réseau traîne ; Supabase jamais mis en cache).
 - `lib/` : Supabase 2.119.0, jsPDF 2.5.1 (versions fixes).
 - `tests/` + `.github/workflows/tests.yml` : tests automatiques avec un faux Supabase (`faux-compte.js`, `faux-supabase*.js`) et un faux relais IA : rien ne part vers Supabase ni Anthropic.
+- `.github/workflows/securite.yml` + `.github/securite/` : robot de sécurité à chaque envoi (clés oubliées dans tout l'historique, failles connues des bibliothèques de `lib/` listées dans `bibliotheques.txt`, bouclier CSP de la page, analyse CodeQL). Il ne corrige rien : croix rouge + explication en français dans « Summary ». **Quand une bibliothèque change de version, mettre à jour `bibliotheques.txt`.**
 
 ## Données (une ligne par élément dans la table `docs`, copie dans `localStorage`)
 - Comme Mes heures : `profil`, `j_AAAA-MM-JJ` (tasks avec `hs`, `midi`, `absence`, `absDuree`, `absDe`, `absA`, ancien `lieu` / `hs`), `f_…` (frais).

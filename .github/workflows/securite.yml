@@ -1,0 +1,99 @@
+# Robot de sécurité : à chaque modification envoyée sur GitHub, il cherche les problèmes de sécurité.
+# Il NE CORRIGE RIEN : il met une croix rouge et écrit, en français, ce qui ne va pas et la correction proposée
+# (onglet « Actions » → la modification → « Summary » ; détails de l'analyse du code dans l'onglet « Security »).
+name: Sécurité
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1" # chaque lundi à 6 h (UTC) : de nouvelles failles sont découvertes même sans modification
+  workflow_dispatch: # permet aussi de le lancer à la main depuis l'onglet « Actions »
+
+permissions:
+  contents: read
+
+jobs:
+  cles:
+    name: Clés et mots de passe oubliés dans le code
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # tout l'historique : une clé effacée reste lisible dans les anciennes versions
+      - name: Installer le détecteur de clés (gitleaks)
+        run: |
+          V=8.24.3
+          curl -sSLo gl.tgz "https://github.com/gitleaks/gitleaks/releases/download/v$V/gitleaks_${V}_linux_x64.tar.gz"
+          echo "9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c  gl.tgz" | sha256sum -c -
+          tar xzf gl.tgz gitleaks && rm gl.tgz
+      - name: Chercher des clés dans tout l'historique
+        run: |
+          if ./gitleaks git . --config .github/securite/gitleaks.toml --redact --no-banner -r trouve.json; then
+            echo "### ✅ Clés : aucune clé secrète trouvée dans le code ni dans l'historique" >> "$GITHUB_STEP_SUMMARY"
+          else
+            {
+              echo "### ❌ Clés : une clé ou un mot de passe semble être dans le code"
+              echo "Le dépôt est public : n'importe qui peut la lire, même dans une ancienne version."
+              echo ""
+              echo "| Type | Fichier | Ligne | Modification |"
+              echo "|---|---|---|---|"
+              jq -r '.[] | "| \(.RuleID) | \(.File) | \(.StartLine) | \(.Commit[0:7]) |"' trouve.json
+              echo ""
+              echo "**Correction proposée :** 1) désactiver tout de suite cette clé là où elle a été créée et en créer une nouvelle ;"
+              echo "2) la ranger dans les secrets de Supabase (jamais dans le code) ; 3) retirer la ligne du fichier."
+              echo "La valeur est masquée ici exprès."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+  bibliotheques:
+    name: Failles connues dans les bibliothèques
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Bibliothèques de l'appli (dossier lib/)
+        run: node .github/securite/verifier-bibliotheques.mjs .github/securite/bibliotheques.txt
+      - name: Outils des tests automatiques
+        if: always()
+        working-directory: tests
+        run: |
+          if npm audit --audit-level=moderate; then
+            echo "### ✅ Outils des tests : aucune faille connue" >> "$GITHUB_STEP_SUMMARY"
+          else
+            {
+              echo "### ❌ Outils des tests : faille connue (détail dans le journal de cette étape)"
+              echo "Ils ne servent qu'aux tests, pas à l'appli sur ton téléphone : moins urgent."
+              echo "**Correction proposée :** mettre à jour la version indiquée par « npm audit », puis relancer les tests."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+  page:
+    name: Bouclier de la page (CSP)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vérifier que la page garde sa protection
+        run: node .github/securite/verifier-page.mjs index.html
+
+  code:
+    name: Analyse du code (CodeQL)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write # pour afficher les problèmes trouvés dans l'onglet « Security »
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+      - uses: github/codeql-action/analyze@v4
