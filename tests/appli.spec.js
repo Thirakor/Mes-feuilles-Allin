@@ -834,3 +834,25 @@ test.describe("formulaire en feuille", () => {
     expect(erreurs).toEqual([]);
   });
 });
+
+test("fiche OT imprimée : même taille d'écriture dans toutes les cases, et la case TOTAL ne dépasse pas du tableau", async ({ page }) => {
+  const erreurs = await ouvrir(page, nouveauCompte());
+  const r = await page.evaluate(() => {
+    const o = { diag: "Puissance trop faible au banc.", travaux: Array.from({ length: 14 }, (_, i) => `Opération ${i + 1} : dépose, contrôle et remontage de la pièce, puis essai sur route et vérification complète des réglages avec le client.`).join("\n"), fonctionnel: "oui" };
+    const doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4" });
+    const tailles = {}, traits = [];
+    const t0 = doc.text.bind(doc), l0 = doc.line.bind(doc);
+    doc.text = (t, ...a) => { const s = String(t); if (s.startsWith("Puissance")) tailles.diag = doc.getFontSize(); if (s.startsWith("Opération 1 ")) tailles.travaux = doc.getFontSize(); return t0(t, ...a); };
+    const r0 = doc.rect.bind(doc);
+    doc.line = (x1, y1, x2, y2, ...a) => { traits.push([x1, y1, x2, y2]); return l0(x1, y1, x2, y2, ...a); };
+    doc.rect = (x, y, w, h, ...a) => { traits.push([x, y, x, y + h], [x + w, y, x + w, y + h]); return r0(x, y, w, h, ...a); };
+    otSheet(doc, o, [{ date: "2026-03-09", min: 240 }], { matricule: "ALSA" });
+    // bord droit du tableau : le trait le plus à droite au-dessus de la ligne du bas, comparé à celui de la ligne du bas
+    const droite = (ya, yb) => Math.max(...traits.filter(([, y1, , y2]) => Math.min(y1, y2) >= ya && Math.max(y1, y2) <= yb).flatMap(([x1, , x2]) => [x1, x2]));
+    return { tailles, haut: droite(185, 201.5), bas: droite(200.5, 207.5) };
+  });
+  expect(r.tailles.diag).toBeDefined();
+  expect(r.tailles.diag).toBe(r.tailles.travaux); // le diagnostic court est écrit à la même taille que les travaux longs
+  expect(r.bas).toBeLessThanOrEqual(r.haut + 0.3); // la case TOTAL s'arrête au bord du tableau
+  expect(erreurs).toEqual([]);
+});

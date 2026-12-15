@@ -1561,12 +1561,17 @@ function otDeborde(id,text){const c=OT_CASE[id];if(!c||!window.jspdf)return fals
     doc.setFontSize(6.3);return otWrap(doc,text,162-x1,162-47).length>Math.floor((c[3]-c[1])/c[2])+1}catch(e){return false}}
 function otWrap(doc,text,firstW,w){const out=[];String(text||"").split("\n").forEach((par,pi)=>{const words=par.trim().split(/\s+/).filter(Boolean);let line="";
   words.forEach(wd=>{const lim=out.length===0?firstW:w;const t=line?line+" "+wd:wd;if(doc.getTextWidth(t)<=lim||!line)line=t;else{out.push(line);line=wd}});out.push(line)});return out.filter((l,i,a)=>!(l===""&&i===a.length-1))}
-function otBlock(doc,text,x1,x2,xr,y,step,yMax,ox,oy){
-  // remplit une zone : 1re ligne après l'intitulé (x1), suivantes à x2 ; réduit la taille si besoin
+// tailles d'écriture des cases de texte, de la plus grande à la plus petite
+const OT_FS=[8.6,7.8,7,6.3];
+// plus grande taille à laquelle le texte tient dans sa case (la plus petite s'il ne tient jamais)
+function otFs(doc,text,x1,x2,xr,y,step,yMax){if(!String(text||"").trim())return OT_FS[0];const n=Math.floor((yMax-y)/step)+1;
+  for(const fs of OT_FS){doc.setFontSize(fs);if(otWrap(doc,text,xr-x1,xr-x2).length<=n)return fs}return OT_FS[OT_FS.length-1]}
+function otBlock(doc,text,x1,x2,xr,y,step,yMax,ox,oy,fsMax){
+  // remplit une zone : 1re ligne après l'intitulé (x1), suivantes à x2 ; réduit la taille si besoin (jamais plus grand que fsMax)
   if(!String(text||"").trim())return;
-  for(const fs of [8.6,7.8,7,6.3]){doc.setFontSize(fs);const st=step;
+  for(const fs of OT_FS.filter(f=>!fsMax||f<=fsMax)){doc.setFontSize(fs);const st=step;
     const lines=otWrap(doc,text,xr-x1,xr-x2);const n=Math.floor((yMax-y)/st)+1;
-    if(lines.length<=n||fs===6.3){lines.slice(0,n).forEach((l,i)=>{let s=l;if(i===n-1&&lines.length>n)s=fit(doc,l+" …",xr-x2);doc.text(s,(i?x2:x1)+ox,y+i*st+oy)});return}}}
+    if(lines.length<=n||fs===OT_FS[OT_FS.length-1]){lines.slice(0,n).forEach((l,i)=>{let s=l;if(i===n-1&&lines.length>n)s=fit(doc,l+" …",xr-x2);doc.text(s,(i?x2:x1)+ox,y+i*st+oy)});return}}}
 // compteur : « 3600 », « 3600h » ou « 3600 heures » → « 3600 H » (les km restent en km)
 function otHrs(v){const s=String(v||"").trim();if(!s)return "";const m=s.match(/^([\d\s.,]+?)\s*(h|hr|hrs|heures?)?\.?$/i);return m?m[1].replace(/\s+/g,"")+" H":s}
 // réglage du placement « texte seul » : 3 coins mesurés sur la vraie fiche → transformation affine (décalage, échelle, travers)
@@ -1589,7 +1594,7 @@ const OT_YADJ=[[31,0],[40,2.7],[52,2.7],[56,2.0],[87,2.0],[90,2.6],[164,2.6],[16
 function otAdj(y){const K=OT_YADJ;if(y<=K[0][0])return K[0][1];for(let i=1;i<K.length;i++){if(y<=K[i][0]){const [a,u]=K[i-1],[b,v]=K[i];return u+(v-u)*(y-a)/(b-a)}}return K[K.length-1][1]}
 function otProxy(D,m){const X=(x,y)=>{y+=otAdj(y);return m.a*x+m.b*y+m.c},Y=(x,y)=>{y+=otAdj(y);return m.d*x+m.e*y+m.f};
   const sx=Math.hypot(m.a,m.d),fs=Math.min(sx,Math.hypot(m.b,m.e)),ang=-Math.atan2(m.d,m.a)*180/Math.PI;
-  return {text:(t,x,y,o)=>D.text(t,X(x,y),Y(x,y),Math.abs(ang)>.05?{...(o||{}),angle:ang}:o),rect:(x,y,w,h,st)=>D.rect(X(x,y),Y(x,y),w*sx,Y(x,y+h)-Y(x,y),st),line:(p1,p2,p3,p4)=>D.line(X(p1,p2),Y(p1,p2),X(p3,p4),Y(p3,p4)),
+  return {text:(t,x,y,o)=>D.text(t,X(x,y),Y(x,y),Math.abs(ang)>.05?{...(o||{}),angle:ang}:o),rect:(x,y,w,h,st)=>{const q=[[x,y],[x+w,y],[x+w,y+h],[x,y+h]].map(([u,v])=>[X(u,v),Y(u,v)]);q.forEach((a,i)=>{const b=q[(i+1)%4];D.line(a[0],a[1],b[0],b[1])})},line:(p1,p2,p3,p4)=>D.line(X(p1,p2),Y(p1,p2),X(p3,p4),Y(p3,p4)),
     setFontSize:v=>D.setFontSize(v*fs),getTextWidth:t=>D.getTextWidth(t)/sx,splitTextToSize:(t,w)=>D.splitTextToSize(t,w*sx),
     setFont:(...q)=>D.setFont(...q),setTextColor:(...q)=>D.setTextColor(...q),setDrawColor:(...q)=>D.setDrawColor(...q),setLineWidth:q=>D.setLineWidth(q),setLineDashPattern:(...q)=>D.setLineDashPattern(...q)}}
 function otSheet(doc0,o,days,p){
@@ -1620,10 +1625,10 @@ function otSheet(doc0,o,days,p){
     doc.setDrawColor(150);doc.setLineWidth(.15);doc.setLineDashPattern([.4,.6],0);
     for(let y=39.8+4.9;y<166-1;y+=4.9){if(Math.abs(y-53.8)<1.2||Math.abs(y-88.3)<1.2)continue;doc.line(18.7,y,163.3,y);doc.line(163.3,y,188,y)}
     doc.setLineDashPattern([],0);doc.setDrawColor(0);doc.setLineWidth(.3);
-    doc.rect(18.7,166,145.9,5);doc.line(28.6,166,28.6,171);doc.line(45,166,45,171);
+    doc.rect(18.7,166,163.3-18.7,5);doc.line(28.6,166,28.6,171);doc.line(45,166,45,171);
     doc.setFont("helvetica","bold");{let f=7.6;doc.setFontSize(f);while(doc.getTextWidth("Matériel fonctionnel après intervention :")>42.5&&f>5){f-=.2;doc.setFontSize(f)}}doc.text("Matériel fonctionnel après intervention :",47,169.6);doc.setFont("helvetica","normal");
     box(91,167.2);box(102.5,167.2);doc.setFontSize(7);doc.text("oui",94.2,169.5);doc.text("non",105.7,169.5);
-    doc.setFont("helvetica","bold");doc.text("TOTAL",161.5,169.6,{align:"right"});doc.setLineWidth(.5);doc.rect(164.8,166,25,5);doc.setLineWidth(.3);
+    doc.setFont("helvetica","bold");doc.text("TOTAL",161.5,169.6,{align:"right"});doc.setLineWidth(.5);doc.rect(163.3,166,188-163.3,5);doc.setLineWidth(.3);
     // fournitures
     doc.rect(17,173,173,21);doc.line(17,177,190,177);doc.line(17,180.5,190,180.5);doc.line(165,177,165,194);doc.line(175,177,175,194);
     doc.setFontSize(7.6);doc.text("FOURNITURES DIVERSES / BON DE LIVRAISON",103.5,176,{align:"center"});doc.setFont("helvetica","normal");doc.setFontSize(7);
@@ -1662,13 +1667,15 @@ function otSheet(doc0,o,days,p){
     doc.setFontSize(7.4);doc.text(`${pad(dt.getDate())}/${pad(dt.getMonth()+1)}`,23.65+ox,y,{align:"center"});
     doc.setFontSize(6.6);doc.text(fit(doc,r.tech,15.4),36.8+ox,y,{align:"center"});
     doc.setFontSize(7.6);if(r.ps)doc.text(fmtH(r.ps),169.5+ox,y,{align:"center"});if(r.tr)doc.text(fmtH(r.tr),181.85+ox,y,{align:"center"})});
-  doc.setFont("helvetica","bold");doc.setFontSize(9);if(tp+tt)doc.text(fmtH(tp+tt),177.3+ox,169.8+oy,{align:"center"});doc.setFont("helvetica","normal");
+  doc.setFont("helvetica","bold");doc.setFontSize(9);if(tp+tt)doc.text(fmtH(tp+tt),175.65+ox,169.8+oy,{align:"center"});doc.setFont("helvetica","normal");
   // textes
   // la 1re ligne commence juste après l'intitulé imprimé
   doc.setFont("helvetica","bold");doc.setFontSize(7.6);const lw=t=>47+doc.getTextWidth(t)+1.8;const xP=lw("Description panne :"),xD=lw("Diagnostique :"),xT=lw("Travaux effectués :");doc.setFont("helvetica","normal");
-  otBlock(doc,o.panne,xP,47,162,43.6,4.6,52.6,ox,oy);
-  otBlock(doc,o.diag,xD,47,162,58.2,4.9,86.6,ox,oy);
-  otBlock(doc,o.travaux,xT,47,162,92.8,4.9,164.6,ox,oy);
+  // même taille d'écriture dans les 3 cases : celle qui permet à la case la plus chargée de tout contenir
+  const fsT=Math.min(otFs(doc,o.panne,xP,47,162,43.6,4.6,52.6),otFs(doc,o.diag,xD,47,162,58.2,4.9,86.6),otFs(doc,o.travaux,xT,47,162,92.8,4.9,164.6));
+  otBlock(doc,o.panne,xP,47,162,43.6,4.6,52.6,ox,oy,fsT);
+  otBlock(doc,o.diag,xD,47,162,58.2,4.9,86.6,ox,oy,fsT);
+  otBlock(doc,o.travaux,xT,47,162,92.8,4.9,164.6,ox,oy,fsT);
   if(o.fonctionnel==="oui")X(91,167.2);if(o.fonctionnel==="non")X(102.5,167.2);
   // fournitures et nom du donneur d'ordre : remplis à la main pour l'instant
   [].forEach((f,i)=>{const y=184.2+i*4.4+oy;doc.setFontSize(7.8);doc.text(fit(doc,f.d,145),18.5+ox,y);doc.text(String(f.q||""),170+ox,y,{align:"center"});doc.text(f.pu?String(f.pu).replace(".",",")+(/€/.test(f.pu)?"":" €"):"",182.5+ox,y,{align:"center"})});
