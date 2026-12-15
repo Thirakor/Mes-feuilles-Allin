@@ -77,7 +77,7 @@ header.top .in{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area
 .yn button{font:inherit;font-size:14px;background:var(--bg);color:var(--muted);border:0;padding:8px 12px;min-height:40px;cursor:pointer}
 .yn button+button{border-left:1px solid var(--line)}
 .yn button[aria-pressed="true"]{background:var(--blue);color:var(--surface);font-weight:600}
-.ai-row{display:flex;justify-content:flex-end;margin-top:-6px}
+.ai-row{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:-6px}
 .btn.small-btn{min-height:36px;padding:6px 12px;font-size:14px;color:var(--blue);border-color:var(--blue-soft);background:var(--blue-soft)}
 .fo-line{display:grid;grid-template-columns:1fr 64px 76px 44px;gap:8px;align-items:end}
 .co-head,.co-line{display:grid;grid-template-columns:1fr 64px 64px 64px 36px;gap:6px;align-items:center}
@@ -645,11 +645,11 @@ body.has-bar .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     <div class="card">
       <h2>Travaux</h2>
       <label>Description panne<textarea id="oPanne" rows="2"></textarea></label>
-      <div class="ai-row"><button class="btn small-btn ic i-spark" type="button" data-ai="oPanne">Mettre au propre</button></div>
+      <div class="ai-row"><button class="btn small-btn ic i-spark" type="button" data-ai="oPanne">Mettre au propre</button><button class="btn small-btn" type="button" data-undo-ai="oPanne" hidden>Revenir à mes notes</button></div>
       <label>Diagnostic<textarea id="oDiag" rows="3" placeholder="Tes notes en vrac : Claude peut les remettre au propre"></textarea></label>
-      <div class="ai-row"><button class="btn small-btn ic i-spark" type="button" data-ai="oDiag">Mettre au propre</button></div>
+      <div class="ai-row"><button class="btn small-btn ic i-spark" type="button" data-ai="oDiag">Mettre au propre</button><button class="btn small-btn" type="button" data-undo-ai="oDiag" hidden>Revenir à mes notes</button></div>
       <label>Travaux effectués<textarea id="oTravaux" rows="6" placeholder="Ex : remplacé capteur NOx aval, effacé défauts, essai 20 min ok"></textarea></label>
-      <div class="ai-row"><button class="btn small-btn ic i-spark" type="button" data-ai="oTravaux">Mettre au propre</button></div>
+      <div class="ai-row"><button class="btn small-btn ic i-spark" type="button" data-ai="oTravaux">Mettre au propre</button><button class="btn small-btn" type="button" data-undo-ai="oTravaux" hidden>Revenir à mes notes</button></div>
       <div class="yn-row"><span>Matériel fonctionnel après intervention</span><div class="yn" data-k="fonctionnel"><button type="button" data-v="oui">Oui</button><button type="button" data-v="non">Non</button></div></div>
     </div>
 
@@ -1433,7 +1433,7 @@ function openOT(n,seed){
   otCur=n;$("otListView").hidden=true;$("otDetail").hidden=false;
   $("otTitle").textContent="OT "+n;$("otSaved").textContent=ex?"":"nouvelle fiche";
   for(const id in OT_KEYS)$(id).value=o[OT_KEYS[id]]||"";
-  aiReset(); // nouvelle fiche : les boutons « Mettre au propre » repartent à zéro
+  otAvant={...(o.avantIA||{})};aiReset(); // l'autre version de chaque zone (tes notes / le texte propre), gardée dans la fiche
   ["devis","garantie","mes","forfait","fonctionnel"].forEach(k=>setYN(k,o[k]||""));
   const p=profil();$("oOverlay").checked=!!p.otOverlay;syncOverlay();
   $("oFourn").innerHTML="";(o.fourn||[]).forEach(fournRow);$("oColl").innerHTML="";(o.coll||[]).forEach(collRow);
@@ -1457,6 +1457,7 @@ function otTotal(){const days=otDays(otCur);const t=days.reduce((a,d)=>a+d.min,0
 function otCollect(){const o={...(docs.get("ot_"+otCur)||{})};for(const id in OT_KEYS)o[OT_KEYS[id]]=$(id).value.trim();
   ["devis","garantie","mes","forfait","fonctionnel"].forEach(k=>o[k]=getYN(k));
   o.trajet={...otTrajet};o.fourn=[...$("oFourn").querySelectorAll(".fo-line")].map(r=>({d:r.querySelector(".foD").value.trim(),q:r.querySelector(".foQ").value.trim(),pu:r.querySelector(".foP").value.trim()})).filter(f=>f.d||f.q||f.pu);o.coll=collRead();
+  const av={};for(const k in otAvant)if(otAvant[k]&&otAvant[k].t)av[k]=otAvant[k];if(Object.keys(av).length)o.avantIA=av;else delete o.avantIA;
   o.created=o.created||iso(new Date());return o}
 function otQueue(){clearTimeout(otTimer);$("otSaved").textContent="…";otTimer=setTimeout(otFlush,700)}
 function otFlush(){clearTimeout(otTimer);if(!otCur)return;setTimeout(renderPreview,0);let o=otCollect();
@@ -1514,32 +1515,50 @@ async function otScanFile(file,btnTxt){
 $("otScan").onchange=e=>{const f=e.target.files[0];e.target.value="";otScanFile(f,"otScanTxt")};
 $("otScan2").onchange=e=>{const f=e.target.files[0];e.target.value="";otScanFile(f,"otScanTxt2")};
 
-/* mise au propre des notes par Claude */
+/* mise au propre des notes par Claude
+   Filets de sécurité (15/12/2026) : la zone est bloquée pendant la rédaction, rien n'est remplacé si le texte a changé
+   entre-temps, et l'autre version (tes notes / le texte propre) est gardée dans la fiche (avantIA) : retouche ou fermeture
+   de la fiche ne la font plus disparaître. */
 const AI_LABEL={oPanne:"Description panne",oDiag:"Diagnostic",oTravaux:"Travaux effectués"};
+let otAvant={}; // par zone : {t: l'autre version du texte, k: "notes" (tes notes d'avant) ou "propre" (le texte mis au propre)}
+const undoBtn=id=>document.querySelector(`[data-undo-ai="${id}"]`);
+function aiShow(id){const b=undoBtn(id),a=otAvant[id];if(!b)return;b.hidden=!(a&&a.t);if(a)b.textContent=a.k==="propre"?"Revoir le texte propre":"Revenir à mes notes"}
+function aiReset(){Object.keys(AI_LABEL).forEach(aiShow)}
+document.querySelectorAll("[data-undo-ai]").forEach(b=>b.onclick=()=>{
+  const id=b.dataset.undoAi,ta=$(id),a=otAvant[id];if(!a||!a.t||ta.readOnly)return;
+  // on échange les deux versions : rien n'est perdu, on peut revenir en arrière
+  otAvant[id]={t:ta.value,k:a.k==="notes"?"propre":"notes"};ta.value=a.t;aiShow(id);otQueue()});
 document.querySelectorAll("[data-ai]").forEach(b=>b.onclick=async()=>{
   const id=b.dataset.ai,ta=$(id);
-  if(b.dataset.undo){ta.value=b.dataset.undo;b.dataset.undo="";b.textContent="Mettre au propre";otQueue();return}
   const txt=ta.value.trim();if(!txt){toast("Écris d'abord tes notes, même en vrac");ta.focus();return}
   let s=null;try{s=await window.claude?.use?.("sample")}catch(e){}
   if(!s){toast("La rédaction automatique n'est pas disponible ici");return}
-  b.disabled=true;b.innerHTML='<span class="spin"></span> Rédaction…';
+  b.disabled=true;b.innerHTML='<span class="spin"></span> Rédaction…';ta.readOnly=true;const u=undoBtn(id);if(u)u.disabled=true;
+  const fiche=otCur;
   try{const o=otCollect();
     const res=await s(`Tu aides un technicien SAV en machinisme agricole à remplir la rubrique « ${AI_LABEL[id]} » d'une fiche d'intervention papier.
 Matériel : ${[o.materiel,o.type].filter(Boolean).join(" ")||"non précisé"}. Client : ${o.client||"non précisé"}.
-Réécris ses notes ci-dessous en français clair et professionnel, comme un technicien l'écrirait sur la fiche : phrases courtes, vocabulaire du métier, pas de formule de politesse, pas de mise en forme (ni puces markdown, ni gras). Garde tous les faits, références de pièces, codes défaut et valeurs ; n'invente rien et n'ajoute aucune opération qui n'est pas dans les notes. Reste court${id==="oTravaux"?" (10 lignes maximum)":" (3 lignes maximum)"}. Réponds uniquement avec le texte.
+Réécris ses notes ci-dessous en français clair et professionnel, comme un technicien l'écrirait sur la fiche : phrases courtes, vocabulaire du métier, pas de formule de politesse, pas de mise en forme (ni puces markdown, ni gras).
+Ne résume pas : garde chaque opération, chaque constat, chaque essai, chaque référence de pièce, chaque code défaut et chaque valeur, dans l'ordre des notes. Tu peux corriger, reformuler et regrouper, mais rien ne doit disparaître. N'invente rien et n'ajoute aucune opération qui n'est pas dans les notes. Réponds uniquement avec le texte.
 
 Notes :
 ${txt}`,{modelTier:"default",cache:false});
-    const out=(res?.text||"").trim();if(out){b.dataset.undo=ta.value;ta.value=out;b.textContent="Revenir à mes notes";otQueue()}
-  }catch(e){toast(e?.code==="rate_limited"?"Trop de demandes d'affilée, réessaie dans un moment.":e?.code==="not_granted"?"Rédaction refusée.":"Rédaction impossible pour le moment.");b.textContent="Mettre au propre"}
-  finally{b.disabled=false}});
-// remet un bouton « Mettre au propre » à zéro (oublie les anciennes notes gardées pour « Revenir »)
-function aiResetBtn(b){if(!b||!b.dataset.undo)return;b.dataset.undo="";if(!b.disabled)b.textContent="Mettre au propre"}
-function aiReset(){document.querySelectorAll("[data-ai]").forEach(aiResetBtn)}
-// dès qu'on retouche le texte après une mise au propre, on peut remettre au propre le texte complet
-Object.keys(AI_LABEL).forEach(id=>$(id).addEventListener("input",()=>aiResetBtn(document.querySelector(`[data-ai="${id}"]`))));
+    const out=(res?.text||"").trim();
+    if(!out)toast("Rédaction impossible pour le moment.");
+    else if(otCur!==fiche)toast("Tu as changé de fiche pendant la rédaction : rien n'a été remplacé.");
+    else if(ta.value.trim()!==txt)toast("Le texte a changé pendant la rédaction : rien n'a été remplacé.");
+    else{otAvant[id]={t:ta.value,k:"notes"};ta.value=out;aiShow(id);otQueue();
+      if(out.length<txt.length*0.6)toast("Vérifie le texte : il est bien plus court que tes notes. « Revenir à mes notes » les rend.");
+      else if(otDeborde(id,out))toast("Texte long : à l'impression, la fin ne tiendra pas dans la case. Raccourcis-le un peu.")}
+  }catch(e){toast(e?.code==="rate_limited"?"Trop de demandes d'affilée, réessaie dans un moment.":e?.code==="not_granted"?"Rédaction refusée.":"Rédaction impossible pour le moment.")}
+  finally{b.disabled=false;b.textContent="Mettre au propre";ta.readOnly=false;if(u)u.disabled=false}});
 
 /* PDF du verso */
+// le texte tient-il dans sa case de la fiche imprimée, même écrit en plus petit ? (mêmes mesures que le PDF ci-dessous)
+const OT_CASE={oPanne:["Description panne :",43.6,4.6,52.6],oDiag:["Diagnostique :",58.2,4.9,86.6],oTravaux:["Travaux effectués :",92.8,4.9,164.6]};
+function otDeborde(id,text){const c=OT_CASE[id];if(!c||!window.jspdf)return false;
+  try{const doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"});doc.setFont("helvetica","bold");doc.setFontSize(7.6);const x1=47+doc.getTextWidth(c[0])+1.8;doc.setFont("helvetica","normal");
+    doc.setFontSize(6.3);return otWrap(doc,text,162-x1,162-47).length>Math.floor((c[3]-c[1])/c[2])+1}catch(e){return false}}
 function otWrap(doc,text,firstW,w){const out=[];String(text||"").split("\n").forEach((par,pi)=>{const words=par.trim().split(/\s+/).filter(Boolean);let line="";
   words.forEach(wd=>{const lim=out.length===0?firstW:w;const t=line?line+" "+wd:wd;if(doc.getTextWidth(t)<=lim||!line)line=t;else{out.push(line);line=wd}});out.push(line)});return out.filter((l,i,a)=>!(l===""&&i===a.length-1))}
 function otBlock(doc,text,x1,x2,xr,y,step,yMax,ox,oy){

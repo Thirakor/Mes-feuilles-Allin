@@ -430,13 +430,20 @@ test("IA : « Mettre au propre » réécrit les notes, et « Revenir à mes note
   await page.click("#otNewBtn");
   await page.fill("#oPanne", "fuite flexible relevage ar");
   const bouton = page.locator('[data-ai="oPanne"]');
+  const revenir = page.locator('[data-undo-ai="oPanne"]');
+  await expect(revenir).toBeHidden();
   await bouton.click();
   await expect(page.locator("#oPanne")).toHaveValue("Fuite constatée sur le flexible hydraulique du relevage arrière.");
-  await expect(bouton).toHaveText("Revenir à mes notes");
+  await expect(revenir).toHaveText("Revenir à mes notes");
+  await expect(bouton).toHaveText("Mettre au propre");
   expect(appels[0].prompt).toContain("fuite flexible relevage ar");
   expect(appels[0].images || []).toHaveLength(0);
-  await bouton.click();
+  await revenir.click();
   await expect(page.locator("#oPanne")).toHaveValue("fuite flexible relevage ar");
+  // et on peut retrouver le texte propre
+  await expect(revenir).toHaveText("Revoir le texte propre");
+  await revenir.click();
+  await expect(page.locator("#oPanne")).toHaveValue("Fuite constatée sur le flexible hydraulique du relevage arrière.");
 });
 
 test("IA : après un ajout de texte, on peut remettre au propre le texte complet", async ({ page }) => {
@@ -448,19 +455,83 @@ test("IA : après un ajout de texte, on peut remettre au propre le texte complet
   await page.fill("#oTravaux", "remplace capteur nox");
   const bouton = page.locator('[data-ai="oTravaux"]');
   await bouton.click();
-  await expect(bouton).toHaveText("Revenir à mes notes");
+  await expect(page.locator('[data-undo-ai="oTravaux"]')).toBeVisible();
   await page.locator("#oTravaux").press("End");
   await page.locator("#oTravaux").pressSequentially(" essai 20 min ok");
-  await expect(bouton).toHaveText("Mettre au propre");
   await bouton.click();
   await expect.poll(() => appels.length).toBe(2);
   expect(appels[1].prompt).toContain("Texte mis au propre. essai 20 min ok");
-  // une autre fiche : le bouton repart à zéro
-  await bouton.click();
+  // une autre fiche : rien à rendre
   await page.click("#otBack");
   await page.fill("#otNew", "62620");
   await page.click("#otNewBtn");
-  await expect(bouton).toHaveText("Mettre au propre");
+  await expect(page.locator('[data-undo-ai="oTravaux"]')).toBeHidden();
+});
+
+test("IA : la consigne demande de tout garder, sans limite de lignes", async ({ page }) => {
+  const { relais, appels } = fauxRelais(() => ({ status: 200, data: { text: "Remplacement du capteur NOx aval." } }));
+  await ouvrir(page, nouveauCompte(), { relais });
+  await page.click("#tabO");
+  await page.fill("#otNew", "62621");
+  await page.click("#otNewBtn");
+  await page.fill("#oTravaux", "remplace capteur nox aval");
+  await page.click('[data-ai="oTravaux"]');
+  await expect.poll(() => appels.length).toBe(1);
+  expect(appels[0].prompt).toContain("Ne résume pas");
+  expect(appels[0].prompt).not.toContain("lignes maximum");
+});
+
+test("IA : ce qu'on écrit pendant la rédaction n'est jamais écrasé", async ({ page }) => {
+  let lacher; const attente = new Promise(r => lacher = r);
+  const { relais } = fauxRelais(async () => { await attente; return { status: 200, data: { text: "Remplacement du capteur NOx aval." } }; });
+  await ouvrir(page, nouveauCompte(), { relais });
+  await page.click("#tabO");
+  await page.fill("#otNew", "62622");
+  await page.click("#otNewBtn");
+  await page.fill("#oTravaux", "remplace capteur nox aval");
+  await page.click('[data-ai="oTravaux"]');
+  // pendant « Rédaction… », la zone est bloquée
+  await expect(page.locator("#oTravaux")).toHaveJSProperty("readOnly", true);
+  // même si le texte change quand même (ex : synchro, dictée), la réponse ne l'écrase pas
+  await page.evaluate(() => { document.getElementById("oTravaux").value += " efface defauts"; });
+  lacher();
+  await expect(page.locator("#toast")).toContainText("rien n'a été remplacé");
+  await expect(page.locator("#oTravaux")).toHaveValue("remplace capteur nox aval efface defauts");
+  await expect(page.locator("#oTravaux")).toHaveJSProperty("readOnly", false);
+});
+
+test("IA : mes notes d'origine restent après une retouche, et après fermeture de la fiche", async ({ page }) => {
+  const compte = nouveauCompte();
+  const notes = "demontage carter, roulement hs, remplace roulement 6205 + joint spi 40x62, remontage, essai ok";
+  const { relais } = fauxRelais(() => ({ status: 200, data: { text: "Démontage du carter : roulement HS. Remplacement du roulement 6205 et du joint spi 40x62. Remontage, essai OK." } }));
+  await ouvrir(page, compte, { relais });
+  await page.click("#tabO");
+  await page.fill("#otNew", "62623");
+  await page.click("#otNewBtn");
+  await page.fill("#oTravaux", notes);
+  await page.click('[data-ai="oTravaux"]');
+  const revenir = page.locator('[data-undo-ai="oTravaux"]');
+  await expect(revenir).toHaveText("Revenir à mes notes");
+  await page.locator("#oTravaux").press("End");
+  await page.locator("#oTravaux").pressSequentially(" Client prévenu.");
+  await expect(revenir).toBeVisible(); // la retouche ne fait plus disparaître le bouton
+  await page.click("#otBack");
+  await expect.poll(() => compte.docs.get("ot_62623")?.avantIA?.oTravaux?.t).toBe(notes);
+  await page.locator("#otList .task", { hasText: "62623" }).click();
+  await expect(revenir).toHaveText("Revenir à mes notes");
+  await revenir.click();
+  await expect(page.locator("#oTravaux")).toHaveValue(notes);
+});
+
+test("IA : une réponse bien plus courte que les notes déclenche un avertissement", async ({ page }) => {
+  const { relais } = fauxRelais(() => ({ status: 200, data: { text: "Roulement remplacé." } }));
+  await ouvrir(page, nouveauCompte(), { relais });
+  await page.click("#tabO");
+  await page.fill("#otNew", "62624");
+  await page.click("#otNewBtn");
+  await page.fill("#oTravaux", "demontage carter, roulement hs, remplace roulement 6205 + joint spi 40x62, remontage, essai ok");
+  await page.click('[data-ai="oTravaux"]');
+  await expect(page.locator("#toast")).toContainText("bien plus court");
 });
 
 test("frais : un repas formation est remboursé en entier, sans écrire « Formation » sur la note de frais", async ({ page }) => {
