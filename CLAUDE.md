@@ -31,11 +31,15 @@ Les deux partagent la même partie « heures » : **une correction faite dans l'
 - Heures sup dans chaque intervention ; bouton « Absence » (motif + Journée / Matin / Après-midi / Heures, « Récup » en heures) ; plus de « Lieu du jour ».
   Sur la feuille, l'absence est écrite dans la grille (même trait que les interventions) : journée 8h15 → 17h15 (16h20 le vendredi), matin 8h15 → pause midi, après-midi pause midi → fin de journée.
 - Feuille PDF identique à la feuille papier (une case par quart d'heure, 07h15 → 19h45).
-- Design commun avec Mes heures, « clair & aéré » (déc. 2026) : cartes blanches très arrondies à ombre douce, en-tête et barre du bas en verre dépoli,
-  onglets et actions en dégradé rouge Allin (`--action`), polices embarquées. Variables `--fill`, `--tile`, `--glass`, `--sh` (clair/sombre).
-- Animations (même code que Mes heures, fin du `<style>` et dernier bloc du `<script>`) : barres de la semaine qui poussent, totaux qui défilent, semaine qui glisse,
-  interventions en cascade, la nouvelle s'allume en rose, glisser du doigt (semaine / jour), formulaires d'heures en feuille qui monte du bas
-  (toucher le fond ou tirer la poignée = Annuler). Coupé si le téléphone demande moins d'animations.
+- Design « Bleu de travail » (refonte de déc. 2026, propre à cette appli ; Mes heures garde l'ancien « clair & aéré ») :
+  bande bleue en haut = le document à rendre (semaine, mois, fiche OT) avec « Aperçu » et « Partager » ; feuille blanche dessous = la saisie ;
+  l'onglet choisi est blanc et prolonge la feuille ; rouge Allin (`--action`) réservé aux actions ; ni ombres ni dégradés.
+  Bouton d'ajout (`.dock`) et rubriques (`.nav`, avec pastilles frais / OT à rédiger) sous le pouce.
+  Police embarquée : Atkinson Hyperlegible Next (0/O, 1/l, 8/B bien distincts pour les n° d'OT et de série).
+- Journée à l'échelle (`railHtml`, `miniDay`) : hauteur du bloc = durée, une couleur par OT gardée toute la semaine (`weekColors`), atelier en gris,
+  la pause midi coupe le bloc en deux (« Suite »), un trou se touche pour être rempli. Miniature de chaque jour dans la bande (7 h → 19 h).
+- Mouvements : la semaine et le jour glissent, la nouvelle intervention s'allume, formulaires (`.form`, frais compris) en feuille qui monte du bas
+  (toucher le fond, Échap ou tirer vers le bas = Annuler). Coupé si le téléphone demande moins d'animations.
 - Pas de bandeau d'installation ni de fiche d'installation ici (appli perso, données aussi dans le compte).
 
 ## Tests

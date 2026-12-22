@@ -48,22 +48,23 @@
     const logo = (document.getElementById("logoImg") || {}).src || "";
     gate.innerHTML = `
       <style>
-        #loginGate{position:fixed;inset:0;z-index:9999;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg,#f3f5f7);color:var(--ink,#1a2530);font-family:var(--body,system-ui)}
+        #loginGate{position:fixed;inset:0;z-index:9999;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--band,#1f3c94);color:var(--ink,#121a33);font-family:var(--font,system-ui)}
         #loginGate *{box-sizing:border-box}
-        #loginGate .hero{background:var(--head-bg,#1d2b38);color:var(--head-fg,#f2f5f8);text-align:center;padding:calc(64px + env(safe-area-inset-top,0px)) 28px 80px}
-        #loginGate .logo{display:inline-flex;background:#fff;border-radius:14px;padding:10px 16px}
-        #loginGate .logo img{height:52px;width:auto;display:block}
-        #loginGate h1{font-family:var(--display,system-ui);font-weight:700;font-size:44px;line-height:1;letter-spacing:.01em;margin:26px 0 10px}
-        #loginGate .hero p{margin:0 auto;max-width:300px;color:var(--head-muted,#a8b6c4);font-size:17px;line-height:1.4}
-        #loginGate .lg{max-width:420px;margin:-48px auto 0;width:calc(100% - 40px);background:var(--surface,#fff);border-radius:22px;padding:26px 22px;display:flex;flex-direction:column;gap:16px;box-shadow:0 10px 30px rgba(29,43,56,.14)}
-        #loginGate label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--muted,#5b6977)}
-        #loginGate input{font:inherit;font-size:17px;font-weight:400;height:52px;padding:0 14px;border:1px solid var(--line,#d6dce2);border-radius:12px;background:var(--bg,#f3f5f7);color:var(--ink,#1a2530)}
-        #loginGate button{font:inherit;font-size:18px;font-weight:600;height:56px;border-radius:14px;border:1.5px solid var(--line,#d6dce2);background:var(--surface,#fff);color:var(--ink,#1a2530)}
-        #loginGate button.pri{background:var(--red,#c2312a);border-color:var(--red,#c2312a);color:#fff}
-        #loginGate .lnk{border:none;background:none;height:auto;padding:4px;font-size:15px;font-weight:500;color:var(--slate,#3c5a73);text-decoration:underline}
-        #loginGate .msg{margin:0;font-size:15px;line-height:1.4;text-align:center;color:var(--ink,#1a2530)}
+        #loginGate .hero{color:#fff;max-width:460px;margin:0 auto;padding:calc(56px + env(safe-area-inset-top,0px)) 24px 28px}
+        #loginGate .logo{display:inline-flex;background:#fff;border-radius:10px;padding:10px 14px}
+        #loginGate .logo img{height:48px;width:auto;display:block}
+        #loginGate h1{font-weight:700;font-size:44px;line-height:1;letter-spacing:-.02em;margin:32px 0 10px}
+        #loginGate .hero p{margin:0;max-width:320px;color:var(--band-muted,#c3cffa);font-size:18px;line-height:1.4}
+        #loginGate .lg{max-width:420px;margin:0 auto;width:calc(100% - 40px);background:var(--sheet,#fff);border-radius:16px;padding:22px 20px;display:flex;flex-direction:column;gap:16px}
+        #loginGate label{display:flex;flex-direction:column;gap:6px;font-size:15px;font-weight:600;color:var(--ink,#121a33)}
+        #loginGate input{font:inherit;font-size:17px;font-weight:400;height:54px;padding:0 14px;border:2px solid transparent;border-radius:10px;background:var(--sunk,#edf0f9);color:var(--ink,#121a33)}
+        #loginGate input:focus{outline:0;border-color:var(--link,#1f3c94)}
+        #loginGate button{font:inherit;font-size:18px;font-weight:600;height:56px;border-radius:12px;border:0;background:none;color:var(--ink,#121a33);cursor:pointer}
+        #loginGate button.pri{background:var(--action,#cf2e26);color:#fff}
+        #loginGate .lnk{height:44px;font-size:16px;color:var(--link,#1f3c94);text-decoration:underline;text-underline-offset:3px}
+        #loginGate .msg{margin:0;font-size:16px;line-height:1.4;text-align:center}
         #loginGate .msg:empty{display:none}
-        #loginGate .foot{text-align:center;color:var(--muted,#5b6977);font-size:13px;margin:26px 0 calc(26px + env(safe-area-inset-bottom,0px))}
+        #loginGate .foot{text-align:center;color:var(--band-muted,#c3cffa);font-size:14px;margin:26px 0 calc(26px + env(safe-area-inset-bottom,0px))}
       </style>
       <div class="hero">
         ${logo ? `<span class="logo"><img src="${logo}" alt="Allin – Groupe Hisma"></span>` : ""}

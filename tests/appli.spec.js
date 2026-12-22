@@ -779,7 +779,7 @@ test("absence : récup d'heures, on choisit ses heures, non comptées, dans la f
   expect(compte.docs.get("j_2026-03-10")).toMatchObject({ absence: "Récup", absDuree: "heures", absDe: "14:00", absA: "16:30" });
   await expect(page.locator("#addAbs")).toHaveText("Absence : Récup de 14h00 à 16h30 (2h30)");
   await expect(page.locator("#dTotal")).toContainText("2h00"); // la récup n'est pas comptée comme du travail
-  await expect(page.locator("#dayTl .tl-blk.abs")).toHaveCount(1);
+  await expect(page.locator("#days .day.sel .mj i.abs")).toHaveCount(1); // visible aussi dans la miniature du jour
   const textes = await textesFeuille(page);
   expect(textes).toContain("Récup de 14h00 à 16h30 (2h30)");
   expect(textes).toContain("ABSENCE : RÉCUP");
@@ -855,4 +855,80 @@ test("fiche OT imprimée : même taille d'écriture dans toutes les cases, et la
   expect(r.tailles.diag).toBe(r.tailles.travaux); // le diagnostic court est écrit à la même taille que les travaux longs
   expect(r.bas).toBeLessThanOrEqual(r.haut + 0.3); // la case TOTAL s'arrête au bord du tableau
   expect(erreurs).toEqual([]);
+});
+
+/* ---------- interface « Bleu de travail » ---------- */
+test("journée à l'échelle : un trou se remplit d'un appui, avec les bonnes heures déjà choisies", async ({ page }) => {
+  const compte = nouveauCompte();
+  compte.docs.set("j_2026-03-10", { tasks: [{ id: "a", start: "08:15", end: "10:00", ot: "1", client: "PREMIER" }, { id: "b", start: "11:30", end: "12:00", ot: "2", client: "SECOND" }], hs: [] });
+  const erreurs = await ouvrir(page, compte);
+  const trou = page.locator("#tasks .libre");
+  await expect(trou).toHaveCount(1);
+  await expect(trou).toContainText("1h30");
+  await trou.click();
+  await expect(page.locator("#tStart")).toHaveValue("10:00");
+  await expect(page.locator("#tEnd")).toHaveValue("11:30");
+  await page.fill("#tClient", "ENTRE DEUX");
+  await page.click("#tSave");
+  await expect(trou).toHaveCount(0);
+  await expect(page.locator("#dTotal")).toContainText("3h45");
+  // une longue intervention prend plus de place qu'une courte
+  const h = async t => (await page.locator("#tasks .task", { hasText: t }).boundingBox()).height;
+  expect(await h("PREMIER")).toBeGreaterThan(await h("SECOND"));
+  expect(erreurs).toEqual([]);
+});
+
+test("journée à l'échelle : la pause midi coupe une longue intervention en deux morceaux de la même couleur, comptés une seule fois", async ({ page }) => {
+  const compte = nouveauCompte();
+  compte.docs.set("j_2026-03-10", { tasks: [{ id: "a", start: "08:00", end: "17:00", ot: "62618", client: "GAEC DU TEST" }], hs: [] });
+  await ouvrir(page, compte);
+  await expect(page.locator("#dTotal")).toContainText("8h00");
+  await expect(page.locator("#tasks .suite")).toContainText("Suite : GAEC DU TEST");
+  await expect(page.locator("#days .day.sel .mj i")).toHaveCount(2);
+  const c = s => page.locator(s).evaluate(e => getComputedStyle(e).backgroundColor);
+  expect(await c('#tasks .task[data-id="a"] .c')).toBe(await c("#tasks .suite .c"));
+  await page.click("#tasks .suite"); // le deuxième morceau ouvre la même intervention
+  await expect(page.locator("#tEnd")).toHaveValue("17:00");
+});
+
+test("barre du bas : frais du mois et nombre d'OT à rédiger, visibles depuis toutes les rubriques", async ({ page }) => {
+  const compte = nouveauCompte();
+  compte.docs.set("j_2026-03-10", { tasks: [{ id: "a", start: "08:00", end: "10:00", ot: "62618", client: "GAEC DU TEST" }], hs: [] });
+  compte.docs.set("f_1", { date: "2026-03-04", cat: "carburant", ttc: 61.2, tva: 10.2 });
+  await ouvrir(page, compte);
+  for (const onglet of ["#tabH", "#tabF", "#btnProfil", "#tabO"]) {
+    await page.click(onglet);
+    await expect(page.locator("#bdgF")).toHaveText("61 €");
+    await expect(page.locator("#bdgO")).toHaveText("1");
+  }
+});
+
+test("OT : un n° inconnu tapé dans la recherche se crée d'un appui", async ({ page }) => {
+  const erreurs = await ouvrir(page, nouveauCompte());
+  await page.click("#tabO");
+  await page.fill("#otSearch", "62700");
+  await page.click("text=Créer la fiche OT 62700");
+  await expect(page.locator("#otTitle")).toHaveText("OT 62700");
+  await page.click('#otJump button:has-text("Travaux")');
+  await expect(page.locator('#otJump button:has-text("Travaux")')).toHaveAttribute("aria-current", "true");
+  expect(erreurs).toEqual([]);
+});
+
+test("affichage : rien ne dépasse de l'écran, du petit téléphone à l'ordinateur, et les boutons du haut restent visibles", async ({ page }) => {
+  const compte = nouveauCompte();
+  compte.docs.set("j_2026-03-10", { tasks: [{ id: "a", start: "08:15", end: "12:15", ot: "62618", client: "GAEC AU NOM VRAIMENT TRES LONG DE LA VALLEE", mat: "Moissonneuse-batteuse", hs: 90 }], hs: [] });
+  compte.docs.set("f_1", { date: "2026-03-04", cat: "divers", ttc: 1261.25, tva: 210.2, commerce: "Quincaillerie de la grande rue" });
+  await ouvrir(page, compte);
+  for (const width of [320, 390, 1100]) {
+    await page.setViewportSize({ width, height: 700 });
+    for (const onglet of ["#tabH", "#tabF", "#tabO", "#btnProfil"]) {
+      await page.click(onglet);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${onglet} à ${width}`).toBeLessThanOrEqual(0);
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 500 });
+  await page.click("#tabO");
+  await page.click('#otList .task[data-n="62618"]');
+  await page.locator("#oTravaux").scrollIntoViewIfNeeded();
+  await expect(page.locator("#abarIn button").first()).toBeInViewport(); // Aperçu et Partager toujours sous la main
 });
