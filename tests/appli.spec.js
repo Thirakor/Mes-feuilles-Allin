@@ -945,3 +945,22 @@ test("logo Allin : même taille et même place dans toutes les rubriques", async
     expect(new Set(cadres).size, `à ${width} : ${cadres.join(" | ")}`).toBe(1);
   }
 });
+
+test("fiche OT imprimée : aucune ligne de texte ne dépasse dans la colonne « Temps passé »", async ({ page }) => {
+  const erreurs = await ouvrir(page, nouveauCompte());
+  const r = await page.evaluate(() => {
+    const vraies = { "œ": 944, "u": 556, "v": 500, "r": 333, "é": 556, " ": 278, "A": 667, "V": 667, "€": 556, "m": 833, "…": 1000 }; // largeurs officielles d'Helvetica
+    const essais = ["œuvré ", "AV ", "vœu ", "muré €uré "].flatMap(m => [40, 400].map(n => m.repeat(n)));
+    return essais.map(texte => {
+      const doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4" });
+      const t0 = doc.text.bind(doc), l0 = doc.line.bind(doc), lignes = [], traits = [];
+      doc.text = (t, x, y, ...a) => { const s = String(t); if (s.length > 25 && [...s].every(c => vraies[c])) lignes.push({ y, fin: x + [...s].reduce((n, c) => n + vraies[c], 0) / 1000 * doc.getFontSize() * 25.4 / 72 }); return t0(t, x, y, ...a); };
+      doc.line = (x1, y1, x2, y2, ...a) => { if (Math.abs(x1 - x2) < 3 && y2 - y1 > 100) traits.push([x1, x2]); return l0(x1, y1, x2, y2, ...a); };
+      otSheet(doc, { travaux: texte, diag: texte.slice(0, 200) }, [], {});
+      const trait = traits.map(([a, b]) => Math.min(a, b)).sort((a, b) => a - b); // Technicien, Travaux, Temps passé, Trajet
+      return { texte: texte.slice(0, 12), n: lignes.length, traits: trait.length, reste: Math.min(...lignes.map(l => trait[trait.length - 2] - l.fin)) };
+    });
+  });
+  for (const e of r) { expect(e.n, JSON.stringify(e)).toBeGreaterThan(1); expect(e.reste, JSON.stringify(e)).toBeGreaterThan(0.3); }
+  expect(erreurs).toEqual([]);
+});

@@ -1419,8 +1419,12 @@ const OT_CASE={oPanne:["Description panne :",43.6,4.6,52.6],oDiag:["Diagnostique
 function otDeborde(id,text){const c=OT_CASE[id];if(!c||!window.jspdf)return false;
   try{const doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"});doc.setFont("helvetica","bold");doc.setFontSize(7.6);const x1=47+doc.getTextWidth(c[0])+1.8;doc.setFont("helvetica","normal");
     doc.setFontSize(6.3);return otWrap(doc,text,162-x1,162-47).length>Math.floor((c[3]-c[1])/c[2])+1}catch(e){return false}}
+// largeur d'un texte en Helvetica normale, avec les vraies largeurs de la police (556 = la plus courante) :
+// jsPDF mesure trop court (« œ » surtout), et les lignes dépassaient dans la colonne « Temps passé »
+const HELV={};Object.entries({191:"'",222:"ijl‚‘’",260:"|¦",278:" !,./:;I[\\]ft·ÌÍÎÏìíîï",333:"()-`r„ˆ‹“”˜›¡¨¯²³´¸¹",334:"{}",350:"•",355:"\"",365:"º",370:"ª",389:"*",400:"°",469:"^",500:"Jcksvxyzšžçýÿ",537:"¶",584:"+<=>~¬±×÷",611:"FTZŽ¿ßø",667:"&ABEKPSVXYŠŸÀÁÂÃÄÅÈÉÊËÝÞ",722:"CDHNRUwÇÐÑÙÚÛÜ",737:"©®",778:"GOQÒÓÔÕÖØ",833:"Mm",834:"¼½¾",889:"%æ",944:"Wœ",1000:"…‰Œ—™Æ",1015:"@"}).forEach(([w,cs])=>{for(const c of cs)HELV[c]=+w});
+const otLarg=(doc,t)=>[...String(t)].reduce((s,c)=>s+(HELV[c]||556),0)/1000*doc.getTextWidth("—"); // le tiret long fait 1000
 function otWrap(doc,text,firstW,w){const out=[];String(text||"").split("\n").forEach((par,pi)=>{const words=par.trim().split(/\s+/).filter(Boolean);let line="";
-  words.forEach(wd=>{const lim=out.length===0?firstW:w;const t=line?line+" "+wd:wd;if(doc.getTextWidth(t)<=lim||!line)line=t;else{out.push(line);line=wd}});out.push(line)});return out.filter((l,i,a)=>!(l===""&&i===a.length-1))}
+  words.forEach(wd=>{const lim=out.length===0?firstW:w;const t=line?line+" "+wd:wd;if(otLarg(doc,t)<=lim||!line)line=t;else{out.push(line);line=wd}});out.push(line)});return out.filter((l,i,a)=>!(l===""&&i===a.length-1))}
 // tailles d'écriture des cases de texte, de la plus grande à la plus petite
 const OT_FS=[8.6,7.8,7,6.3];
 // plus grande taille à laquelle le texte tient dans sa case (la plus petite s'il ne tient jamais)
@@ -1431,7 +1435,7 @@ function otBlock(doc,text,x1,x2,xr,y,step,yMax,ox,oy,fsMax){
   if(!String(text||"").trim())return;
   for(const fs of OT_FS.filter(f=>!fsMax||f<=fsMax)){doc.setFontSize(fs);const st=step;
     const lines=otWrap(doc,text,xr-x1,xr-x2);const n=Math.floor((yMax-y)/st)+1;
-    if(lines.length<=n||fs===OT_FS[OT_FS.length-1]){lines.slice(0,n).forEach((l,i)=>{let s=l;if(i===n-1&&lines.length>n)s=fit(doc,l+" …",xr-x2);doc.text(s,(i?x2:x1)+ox,y+i*st+oy)});return}}}
+    if(lines.length<=n||fs===OT_FS[OT_FS.length-1]){lines.slice(0,n).forEach((l,i)=>{let s=l;if(i===n-1&&lines.length>n){while(s&&otLarg(doc,s+" …")>xr-(i?x2:x1))s=s.slice(0,-1);s=s.trimEnd()+" …"}doc.text(s,(i?x2:x1)+ox,y+i*st+oy)});return}}}
 // compteur : « 3600 », « 3600h » ou « 3600 heures » → « 3600 H » (les km restent en km)
 function otHrs(v){const s=String(v||"").trim();if(!s)return "";const m=s.match(/^([\d\s.,]+?)\s*(h|hr|hrs|heures?)?\.?$/i);return m?m[1].replace(/\s+/g,"")+" H":s}
 // réglage du placement « texte seul » : 3 coins mesurés sur la vraie fiche → transformation affine (décalage, échelle, travers)
