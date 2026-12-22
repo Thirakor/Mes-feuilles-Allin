@@ -4,7 +4,7 @@
 /* police embarquée (Atkinson Hyperlegible Next, licence libre OFL) : dessinée pour ne pas confondre 0/O, 1/l/I, 8/B dans les n° d'OT et de série */
 @font-face{font-family:"Atkinson Hyperlegible Next";font-weight:200 800;font-style:normal;font-display:swap;src:url(fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2) format("woff2")}
 </style>
-<script src="lib/jspdf-2.5.1.umd.min.js" defer></script>
+<script src="lib/jspdf-4.2.1.umd.min.js" defer></script>
 <style>
 /* ===== « Anthracite » =====
    Une bande anthracite en haut : le document que tu rends (semaine, mois, fiche OT), avec Aperçu et Partager.
@@ -947,7 +947,7 @@ function matLines(doc,txt,w,x,si,ej,mid,onLine,ys,ye){
 }
 function daySheet(doc,dateKey,dd,p){
   const d=parseIso(dateKey);const X=14;
-  doc.addImage(LOGO,"PNG",X+4,10,36,14.1);
+  doc.addImage(LOGO,"PNG",X+4,10,36,14.1,undefined,"FAST");
   // en-tête (nouvelle feuille) : Nom / Prénom, Matricule, Jour à gauche ; Lieu et Date à droite
   doc.setFontSize(9.5);doc.setFont("helvetica","normal");
   const nm=[p.nom,p.prenom].filter(Boolean).join(" ");
@@ -1058,7 +1058,7 @@ function daySheet(doc,dateKey,dd,p){
 function noteFrais(doc,y,m,list,p){
   /* M : marge en mm, la même en haut, en bas, à gauche et à droite (changer ce seul chiffre suffit) */
   const M=10,X=M,R0=210-M;doc.setLineWidth(.3);
-  doc.rect(X,M,66,11);doc.setFontSize(9.5);doc.setFont("helvetica","bold");doc.text("Société :",X+3,M+7);doc.addImage(LOGO,"PNG",X+21,M+1,23,9);
+  doc.rect(X,M,66,11);doc.setFontSize(9.5);doc.setFont("helvetica","bold");doc.text("Société :",X+3,M+7);doc.addImage(LOGO,"PNG",X+21,M+1,23,9,undefined,"FAST");
   doc.rect(R0-114,M,114,15);doc.setFontSize(9);
   // xr : limite à droite de la valeur (la valeur est raccourcie si elle dépasse)
   const kv=(k,v,x,yy,xr)=>{doc.setFont("helvetica","bold");doc.text(k,x,yy);const vx=x+doc.getTextWidth(k)+1.5;doc.setFont("helvetica","normal");doc.text(fit(doc,v||"",xr-vx),vx,yy)};

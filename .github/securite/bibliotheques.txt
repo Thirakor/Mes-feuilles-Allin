@@ -1,4 +1,4 @@
 # Bibliothèques copiées dans lib/ : nom (comme sur npm), version, fichier.
 # Quand tu changes de version, change aussi la ligne ici.
-jspdf 2.5.1 lib/jspdf-2.5.1.umd.min.js
+jspdf 4.2.1 lib/jspdf-4.2.1.umd.min.js
 @supabase/supabase-js 2.119.0 lib/supabase-2.119.0.js
