@@ -932,3 +932,16 @@ test("affichage : rien ne dépasse de l'écran, du petit téléphone à l'ordina
   await page.locator("#oTravaux").scrollIntoViewIfNeeded();
   await expect(page.locator("#abarIn button").first()).toBeInViewport(); // Aperçu et Partager toujours sous la main
 });
+
+test("logo Allin : même taille et même place dans toutes les rubriques", async ({ page }) => {
+  await ouvrir(page, nouveauCompte());
+  for (const width of [320, 360, 390, 1100]) {
+    await page.setViewportSize({ width, height: 700 });
+    const cadres = [];
+    for (const onglet of ["#tabH", "#tabF", "#tabO", "#btnProfil"]) {
+      await page.click(onglet);
+      cadres.push(await page.evaluate(() => { const r = document.querySelector(".top .logo").getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round).join(" "); }));
+    }
+    expect(new Set(cadres).size, `à ${width} : ${cadres.join(" | ")}`).toBe(1);
+  }
+});

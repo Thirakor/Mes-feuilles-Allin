@@ -40,8 +40,8 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 /* ---------- barre du haut ---------- */
 .top{position:sticky;top:0;z-index:12;background:var(--band);color:var(--band-fg);padding-top:env(safe-area-inset-top,0px)}
 .top .in{display:flex;align-items:center;gap:8px;height:60px}
-.top .logo{display:block;background:#fff;border-radius:6px;padding:4px 8px;margin-right:auto}
-.top .logo img{display:block;height:23px;width:89px;object-fit:cover;object-position:top}
+.top .logo{display:block;flex:none;background:#fff;border-radius:6px;padding:5px 6px;margin-right:auto}
+.top .logo img{display:block;height:21px;width:81px;object-fit:cover;object-position:top}
 .abar-in{display:flex;gap:8px}
 .top button{display:flex;align-items:center;justify-content:center;min-height:44px;border:0;border-radius:10px;background:var(--band-2);color:var(--band-fg);font-size:15px;font-weight:600;padding:0 12px}
 .top button.main{background:var(--key);color:var(--key-fg)}
@@ -49,7 +49,8 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 #btnProfil{width:44px;padding:0;font-size:0}
 #btnProfil::before{width:22px;height:22px;margin:0}
 #btnProfil[aria-current="true"]{background:var(--key);color:var(--key-fg)}
-@media (max-width:379px){.top .abar button::before{display:none}.top button{padding:0 10px}}
+@media (max-width:389px){.top .abar button::before{display:none}.top button{padding:0 10px}}
+@media (max-width:339px){.top .in{gap:6px}.top button{padding:0 7px}}
 /* ---------- bande du haut ---------- */
 .band{background:var(--band);color:var(--band-fg);overflow:hidden}
 .band .in{padding-top:6px}
