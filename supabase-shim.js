@@ -48,23 +48,23 @@
     const logo = (document.getElementById("logoImg") || {}).src || "";
     gate.innerHTML = `
       <style>
-        #loginGate{position:fixed;inset:0;z-index:9999;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--band,#1f3c94);color:var(--ink,#121a33);font-family:var(--font,system-ui)}
+        #loginGate{position:fixed;inset:0;z-index:9999;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--band,#33383d);color:var(--ink,#1d2124);font-family:var(--font,system-ui)}
         #loginGate *{box-sizing:border-box}
         #loginGate .hero{color:#fff;max-width:460px;margin:0 auto;padding:calc(56px + env(safe-area-inset-top,0px)) 24px 28px}
         #loginGate .logo{display:inline-flex;background:#fff;border-radius:10px;padding:10px 14px}
         #loginGate .logo img{height:48px;width:auto;display:block}
         #loginGate h1{font-weight:700;font-size:44px;line-height:1;letter-spacing:-.02em;margin:32px 0 10px}
-        #loginGate .hero p{margin:0;max-width:320px;color:var(--band-muted,#c3cffa);font-size:18px;line-height:1.4}
+        #loginGate .hero p{margin:0;max-width:320px;color:var(--band-muted,#ced4d9);font-size:18px;line-height:1.4}
         #loginGate .lg{max-width:420px;margin:0 auto;width:calc(100% - 40px);background:var(--sheet,#fff);border-radius:16px;padding:22px 20px;display:flex;flex-direction:column;gap:16px}
-        #loginGate label{display:flex;flex-direction:column;gap:6px;font-size:15px;font-weight:600;color:var(--ink,#121a33)}
-        #loginGate input{font:inherit;font-size:17px;font-weight:400;height:54px;padding:0 14px;border:2px solid transparent;border-radius:10px;background:var(--sunk,#edf0f9);color:var(--ink,#121a33)}
-        #loginGate input:focus{outline:0;border-color:var(--link,#1f3c94)}
-        #loginGate button{font:inherit;font-size:18px;font-weight:600;height:56px;border-radius:12px;border:0;background:none;color:var(--ink,#121a33);cursor:pointer}
+        #loginGate label{display:flex;flex-direction:column;gap:6px;font-size:15px;font-weight:600;color:var(--ink,#1d2124)}
+        #loginGate input{font:inherit;font-size:17px;font-weight:400;height:54px;padding:0 14px;border:2px solid transparent;border-radius:10px;background:var(--sunk,#f0f1f2);color:var(--ink,#1d2124)}
+        #loginGate input:focus{outline:0;border-color:var(--link,#33383d)}
+        #loginGate button{font:inherit;font-size:18px;font-weight:600;height:56px;border-radius:12px;border:0;background:none;color:var(--ink,#1d2124);cursor:pointer}
         #loginGate button.pri{background:var(--action,#cf2e26);color:#fff}
-        #loginGate .lnk{height:44px;font-size:16px;color:var(--link,#1f3c94);text-decoration:underline;text-underline-offset:3px}
+        #loginGate .lnk{height:44px;font-size:16px;color:var(--link,#33383d);text-decoration:underline;text-underline-offset:3px}
         #loginGate .msg{margin:0;font-size:16px;line-height:1.4;text-align:center}
         #loginGate .msg:empty{display:none}
-        #loginGate .foot{text-align:center;color:var(--band-muted,#c3cffa);font-size:14px;margin:26px 0 calc(26px + env(safe-area-inset-bottom,0px))}
+        #loginGate .foot{text-align:center;color:var(--band-muted,#ced4d9);font-size:14px;margin:26px 0 calc(26px + env(safe-area-inset-bottom,0px))}
       </style>
       <div class="hero">
         ${logo ? `<span class="logo"><img src="${logo}" alt="Allin – Groupe Hisma"></span>` : ""}

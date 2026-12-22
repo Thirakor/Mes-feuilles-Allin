@@ -857,7 +857,7 @@ test("fiche OT imprimée : même taille d'écriture dans toutes les cases, et la
   expect(erreurs).toEqual([]);
 });
 
-/* ---------- interface « Bleu de travail » ---------- */
+/* ---------- interface « Anthracite » ---------- */
 test("journée à l'échelle : un trou se remplit d'un appui, avec les bonnes heures déjà choisies", async ({ page }) => {
   const compte = nouveauCompte();
   compte.docs.set("j_2026-03-10", { tasks: [{ id: "a", start: "08:15", end: "10:00", ot: "1", client: "PREMIER" }, { id: "b", start: "11:30", end: "12:00", ot: "2", client: "SECOND" }], hs: [] });

@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://srvvyorzcarlngoxbdgh.supabase.co wss://srvvyorzcarlngoxbdgh.supabase.co blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Mes feuilles Allin</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><meta name="theme-color" content="#1f3c94" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1b3178" media="(prefers-color-scheme: dark)"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Mes feuilles"></head><body>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://srvvyorzcarlngoxbdgh.supabase.co wss://srvvyorzcarlngoxbdgh.supabase.co blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Mes feuilles Allin</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><meta name="theme-color" content="#33383d" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#25292d" media="(prefers-color-scheme: dark)"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Mes feuilles"></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* police embarquée (Atkinson Hyperlegible Next, licence libre OFL) : dessinée pour ne pas confondre 0/O, 1/l/I, 8/B dans les n° d'OT et de série */
@@ -6,25 +6,25 @@
 </style>
 <script src="lib/jspdf-2.5.1.umd.min.js" defer></script>
 <style>
-/* ===== « Bleu de travail » =====
-   Une bande bleue en haut : le document que tu rends (semaine, mois, fiche OT), avec Aperçu et Partager.
+/* ===== « Anthracite » =====
+   Une bande anthracite en haut : le document que tu rends (semaine, mois, fiche OT), avec Aperçu et Partager.
    Une feuille blanche en dessous : ce que tu saisis. L'onglet choisi (jour, filtre, partie de fiche) est blanc et prolonge la feuille.
    Le rouge Allin ne sert qu'à agir. Chaque OT garde sa couleur toute la semaine. Pas d'ombre, pas de cadre inutile. */
 :root{
-  --band:#1f3c94; --band-2:#2f4fb0; --band-fg:#fff; --band-muted:#c3cffa;
-  --sheet:#fff; --sunk:#edf0f9; --line:#ced5e8; --ink:#121a33; --muted:#525d7d;
-  --action:#cf2e26; --danger:#b8231c; --ok:#17694a; --hatch:#dde2f0;
-  --o1:#1c6b4a; --o2:#7b2d6b; --o3:#95510a; --o4:#0c6480; --o5:#4a4fb0; --oa:#5a6480; --mini:#aebcf5;
+  --band:#33383d; --band-2:#4a5057; --band-fg:#fff; --band-muted:#ced4d9; --key:#fff; --key-fg:#262b30; --p1:#ffd9a0; --p2:#9fe0c0; --p3:#b9c6ff;
+  --sheet:#fff; --sunk:#f0f1f2; --line:#d4d8db; --ink:#1d2124; --muted:#596066;
+  --action:#cf2e26; --danger:#b8231c; --ok:#17694a; --hatch:#e0e3e5;
+  --o1:#1c6b4a; --o2:#7b2d6b; --o3:#95510a; --o4:#0c6480; --o5:#4a4fb0; --oa:#5a6480; --mini:#b3bcc4;
   --font:"Atkinson Hyperlegible Next",system-ui,-apple-system,"Segoe UI",sans-serif;
   --ease:cubic-bezier(.2,.8,.2,1);
   /* noms attendus par la page de connexion (supabase-shim.js) */
-  --head-bg:var(--band); --head-fg:var(--band-fg); --head-muted:var(--band-muted); --surface:var(--sheet); --bg:var(--sunk); --red:var(--action); --slate:var(--link); --link:#1f3c94; --display:var(--font); --body:var(--font)}
+  --head-bg:var(--band); --head-fg:var(--band-fg); --head-muted:var(--band-muted); --surface:var(--sheet); --bg:var(--sunk); --red:var(--action); --slate:var(--link); --link:#33383d; --display:var(--font); --body:var(--font)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --band:#1b3178; --band-2:#2c4699; --sheet:#101628; --sunk:#1d2540; --line:#36405f; --ink:#eef1fb; --muted:#a9b3d1;
-  --danger:#ff9087; --ok:#7fd3ac; --hatch:#28314f; --link:#aabcff; --action:#d13a32; --mini:#93a5ea; color-scheme:dark}}
+  --band:#25292d; --band-2:#3a4046; --sheet:#141618; --sunk:#24282b; --line:#42484d; --ink:#f1f3f4; --muted:#b1b9bf;
+  --danger:#ff9087; --ok:#7fd3ac; --hatch:#31363a; --link:#d4dade; --action:#d13a32; --mini:#b3bcc4; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --band:#1b3178; --band-2:#2c4699; --sheet:#101628; --sunk:#1d2540; --line:#36405f; --ink:#eef1fb; --muted:#a9b3d1;
-  --danger:#ff9087; --ok:#7fd3ac; --hatch:#28314f; --link:#aabcff; --action:#d13a32; --mini:#93a5ea; color-scheme:dark}
+  --band:#25292d; --band-2:#3a4046; --sheet:#141618; --sunk:#24282b; --line:#42484d; --ink:#f1f3f4; --muted:#b1b9bf;
+  --danger:#ff9087; --ok:#7fd3ac; --hatch:#31363a; --link:#d4dade; --action:#d13a32; --mini:#b3bcc4; color-scheme:dark}
 :root{padding:0!important;-webkit-text-size-adjust:100%}
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -36,36 +36,36 @@ h2{font-size:22px;line-height:1.15;font-weight:700;letter-spacing:-.01em;text-wr
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .in{max-width:680px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 :focus-visible{outline:3px solid var(--link);outline-offset:2px}
-.top :focus-visible,.band :focus-visible{outline-color:#fff}
+.top :focus-visible,.band :focus-visible{outline-color:var(--band-fg)}
 /* ---------- barre du haut ---------- */
 .top{position:sticky;top:0;z-index:12;background:var(--band);color:var(--band-fg);padding-top:env(safe-area-inset-top,0px)}
 .top .in{display:flex;align-items:center;gap:8px;height:60px}
 .top .logo{display:block;background:#fff;border-radius:6px;padding:4px 8px;margin-right:auto}
 .top .logo img{display:block;height:23px;width:89px;object-fit:cover;object-position:top}
 .abar-in{display:flex;gap:8px}
-.top button{display:flex;align-items:center;justify-content:center;min-height:44px;border:0;border-radius:10px;background:var(--band-2);color:#fff;font-size:15px;font-weight:600;padding:0 12px}
-.top button.main{background:#fff;color:#1f3c94}
+.top button{display:flex;align-items:center;justify-content:center;min-height:44px;border:0;border-radius:10px;background:var(--band-2);color:var(--band-fg);font-size:15px;font-weight:600;padding:0 12px}
+.top button.main{background:var(--key);color:var(--key-fg)}
 .top .abar button::before{margin-right:6px}
 #btnProfil{width:44px;padding:0;font-size:0}
 #btnProfil::before{width:22px;height:22px;margin:0}
-#btnProfil[aria-current="true"]{background:#fff;color:#1f3c94}
+#btnProfil[aria-current="true"]{background:var(--key);color:var(--key-fg)}
 @media (max-width:379px){.top .abar button::before{display:none}.top button{padding:0 10px}}
-/* ---------- bande bleue ---------- */
+/* ---------- bande du haut ---------- */
 .band{background:var(--band);color:var(--band-fg);overflow:hidden}
 .band .in{padding-top:6px}
 .head{display:flex;align-items:center;gap:4px;margin:0 -8px}
 .head .lbl{flex:1;min-width:0}
 .head h2{font-size:22px}
 .head small,.sub{display:block;font-size:15px;color:var(--band-muted)}
-.arr{flex:none;width:44px;height:48px;border:0;border-radius:10px;background:none;color:#fff;display:grid;place-items:center}
+.arr{flex:none;width:44px;height:48px;border:0;border-radius:10px;background:none;color:var(--band-fg);display:grid;place-items:center}
 .arr::before{content:"";width:12px;height:12px;border:solid currentColor;border-width:0 0 3px 3px;transform:translateX(3px) rotate(45deg)}
 .arr.nx::before{transform:translateX(-3px) rotate(225deg)}
 .big{flex:none;font-size:34px;line-height:1;font-weight:700;letter-spacing:-.03em;padding-right:8px;white-space:nowrap}
 .wk-tot{font-size:inherit}.wk-tot b{font-weight:700}
-.back{min-height:40px;border:0;border-radius:10px;background:var(--band-2);color:#fff;font-size:15px;font-weight:600;padding:0 14px;margin-top:8px}
+.back{min-height:40px;border:0;border-radius:10px;background:var(--band-2);color:var(--band-fg);font-size:15px;font-weight:600;padding:0 14px;margin-top:8px}
 /* jours : chaque colonne est la miniature de la journée, de 7 h à 19 h */
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:12px -4px 0;touch-action:pan-y}
-.day{position:relative;border:0;background:none;color:#fff;padding:8px 0 10px;border-radius:12px 12px 0 0;display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.day{position:relative;border:0;background:none;color:var(--band-fg);padding:8px 0 10px;border-radius:12px 12px 0 0;display:flex;flex-direction:column;align-items:center;line-height:1.15}
 .day b{font-size:14px;font-weight:400;color:var(--band-muted)}
 .day span{font-size:19px;font-weight:700}
 .day .mj{position:relative;width:26px;height:58px;margin:7px 0 6px;border-radius:4px;background:var(--band-2);overflow:hidden}
@@ -150,7 +150,7 @@ textarea{resize:vertical;display:block}
 .seg,.yn{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--sunk);border-radius:10px;padding:3px}
 .seg{grid-auto-columns:auto}
 .seg button,.yn button{min-height:46px;border:0;border-radius:8px;background:none;font-size:15px;font-weight:600;color:var(--muted);padding:0 10px;white-space:nowrap}
-.seg button[aria-pressed="true"],.yn button[aria-pressed="true"]{background:var(--band);color:#fff}
+.seg button[aria-pressed="true"],.yn button[aria-pressed="true"]{background:var(--band);color:var(--band-fg)}
 .yn-row{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600}
 .yn{flex:none;width:136px}
 .sug{display:flex;flex-wrap:wrap;gap:8px}
@@ -401,9 +401,9 @@ body.sheet-open{overflow:hidden}
     </div>
     <div class="part" id="sPart" aria-hidden="true"></div>
     <div class="sum">
-      <div style="--c:#ffd9a0"><small>Repas (forfait)</small><b id="sRepas">0,00</b></div>
-      <div style="--c:#9fe0c0"><small>Gazoil</small><b id="sGaz">0,00</b></div>
-      <div style="--c:#b9c6ff"><small>Péage, divers</small><b id="sDiv">0,00</b></div>
+      <div style="--c:var(--p1)"><small>Repas (forfait)</small><b id="sRepas">0,00</b></div>
+      <div style="--c:var(--p2)"><small>Gazoil</small><b id="sGaz">0,00</b></div>
+      <div style="--c:var(--p3)"><small>Péage, divers</small><b id="sDiv">0,00</b></div>
       <div class="nk"><small>dont TVA</small><b id="sTva">0,00</b></div>
       <div class="nk"><small>Tickets</small><b id="sNb">0</b></div>
     </div>
@@ -847,7 +847,7 @@ function renderMonth(){
   L.forEach(e=>{const m=e.cat==="forfait"?15:num(e.ttc);if(e.cat==="repas")rj[e.date]=(rj[e.date]||0)+m;else if(e.cat==="formation")r+=m;else if(e.cat==="forfait")r+=15;else if(e.cat==="carburant")g+=m;else dv+=m;tv+=num(e.tva)});
   for(const k in rj)r+=Math.min(rj[k],15);
   $("sRepas").textContent=eur(r);$("sGaz").textContent=eur(g);$("sDiv").textContent=eur(dv);$("sTva").textContent=eur(tv);$("sNb").textContent=L.length;$("sTot").textContent=eur(r+g+dv)+" €";
-  $("sPart").innerHTML=[[r,"#ffd9a0"],[g,"#9fe0c0"],[dv,"#b9c6ff"]].map(([v,c])=>`<i style="flex:${v} 0 0;--c:${c}"></i>`).join("");
+  $("sPart").innerHTML=[[r,"var(--p1)"],[g,"var(--p2)"],[dv,"var(--p3)"]].map(([v,c])=>`<i style="flex:${v} 0 0;--c:${c}"></i>`).join("");
   $("expList").innerHTML=L.length?L.map((e,i)=>{const d=parseIso(e.date),meme=i>0&&L[i-1].date===e.date;return `<button type="button" class="exp${meme?" meme":""}" data-id="${esc(e.id)}"><span class="dt">${meme?"":`${d.getDate()}<small>${JOURS[d.getDay()]}</small>`}</span><span class="c"><b><span class="chip" style="--c:${e.cat==="carburant"?"#17794f":e.cat==="peage"||e.cat==="divers"?"#5468c9":"#d9892b"}">${esc(CAT[e.cat]||e.cat)}</span>${esc(e.commerce||"")}</b><span>${[e.ot?"OT "+esc(e.ot):"",esc(e.obs||"")].filter(Boolean).join(", ")}</span></span><span class="m">${eur(e.cat==="forfait"?15:num(e.ttc))} €</span></button>`}).join("")
     :`<p class="empty">Aucun frais ce mois-ci. Prends un ticket en photo : la date, le montant et la TVA se remplissent tout seuls.</p>`;
   $("expList").querySelectorAll(".exp").forEach(b=>b.onclick=()=>openExp(L.find(x=>x.id===b.dataset.id)));
