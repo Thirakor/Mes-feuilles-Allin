@@ -31,11 +31,14 @@ Les deux partagent la même partie « heures » : **une correction faite dans l'
 - Heures sup dans chaque intervention ; bouton « Absence » (motif + Journée / Matin / Après-midi / Heures, « Récup » en heures) ; plus de « Lieu du jour ».
   Sur la feuille, l'absence est écrite dans la grille (même trait que les interventions) : journée 8h15 → 17h15 (16h20 le vendredi), matin 8h15 → pause midi, après-midi pause midi → fin de journée.
 - Feuille PDF identique à la feuille papier (une case par quart d'heure, 07h15 → 19h45).
-- Design « Anthracite » (refonte de déc. 2026, propre à cette appli ; Mes heures garde l'ancien « clair & aéré ») :
-  bande gris anthracite en haut = le document à rendre (semaine, mois, fiche OT) avec « Aperçu » et « Partager » ; feuille blanche dessous = la saisie ;
-  l'onglet choisi est blanc et prolonge la feuille ; rouge Allin (`--action`) réservé aux actions ; ni ombres ni dégradés. L'utilisateur n'aime pas le bleu foncé.
-  Bouton d'ajout (`.dock`) et rubriques (`.nav`, avec pastilles frais / OT à rédiger) sous le pouce.
-  Police embarquée : Atkinson Hyperlegible Next (0/O, 1/l, 8/B bien distincts pour les n° d'OT et de série).
+- Design « Verre anthracite » (fin déc. 2026, propre à cette appli ; Mes heures garde l'ancien « clair & aéré ») :
+  l'« Anthracite » tout plat du début du mois faisait vieillot / Android aux collègues ; mise en page gardée, habillage façon iPhone.
+  Choisi par l'utilisateur parmi trois propositions (Clair, Anthracite, Nuit). Il n'aime pas le bleu foncé.
+  Bande gris anthracite en haut (léger reflet rouge) = le document à rendre (semaine, mois, fiche OT) avec « Aperçu » et « Partager » ;
+  feuille claire aux coins ronds posée dessus = la saisie ; pastilles de verre pour ce qui est choisi ; rouge Allin réservé aux actions.
+  Barre des rubriques (`.nav`, avec pastilles frais / OT à rédiger) flottante en verre, bouton d'ajout (`.dock`) juste au-dessus, sous le pouce.
+  Dans `index.html`, tout l'habillage est dans le bloc « habillage verre anthracite » à la fin du style ; la mise en page est avant.
+  Police du téléphone (San Francisco sur iPhone) ; Atkinson Hyperlegible Next, embarquée, reste pour les cases n° d'OT, série et immatriculation (0/O, 1/l, 8/B).
 - Journée à l'échelle (`railHtml`, `miniDay`) : hauteur du bloc = durée, une couleur par OT gardée toute la semaine (`weekColors`), atelier en gris,
   la pause midi coupe le bloc en deux (« Suite »), un trou se touche pour être rempli. Miniature de chaque jour dans la bande (7 h → 19 h).
 - Mouvements : la semaine et le jour glissent, la nouvelle intervention s'allume, formulaires (`.form`, frais compris) en feuille qui monte du bas

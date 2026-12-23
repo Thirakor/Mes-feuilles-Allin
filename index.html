@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://srvvyorzcarlngoxbdgh.supabase.co wss://srvvyorzcarlngoxbdgh.supabase.co blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Mes feuilles Allin</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><meta name="theme-color" content="#33383d" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#25292d" media="(prefers-color-scheme: dark)"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Mes feuilles"></head><body>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://srvvyorzcarlngoxbdgh.supabase.co wss://srvvyorzcarlngoxbdgh.supabase.co blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Mes feuilles Allin</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><meta name="theme-color" content="#454b51" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#33383d" media="(prefers-color-scheme: dark)"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Mes feuilles"></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* police embarquée (Atkinson Hyperlegible Next, licence libre OFL) : dessinée pour ne pas confondre 0/O, 1/l/I, 8/B dans les n° d'OT et de série */
@@ -6,24 +6,24 @@
 </style>
 <script src="lib/jspdf-4.2.1.umd.min.js" defer></script>
 <style>
-/* ===== « Anthracite » =====
+/* ===== « Verre anthracite » =====
    Une bande anthracite en haut : le document que tu rends (semaine, mois, fiche OT), avec Aperçu et Partager.
-   Une feuille blanche en dessous : ce que tu saisis. L'onglet choisi (jour, filtre, partie de fiche) est blanc et prolonge la feuille.
-   Le rouge Allin ne sert qu'à agir. Chaque OT garde sa couleur toute la semaine. Pas d'ombre, pas de cadre inutile. */
+   Une feuille blanche en dessous : ce que tu saisis. L'onglet choisi (jour, filtre, partie de fiche) est une pastille de verre ou blanche.
+   Le rouge Allin ne sert qu'à agir. Chaque OT garde sa couleur toute la semaine. Verre et arrondis façon iPhone : voir l'habillage à la fin de ce style. */
 :root{
-  --band:#33383d; --band-2:#4a5057; --band-fg:#fff; --band-muted:#ced4d9; --key:#fff; --key-fg:#262b30; --p1:#ffd9a0; --p2:#9fe0c0; --p3:#b9c6ff;
-  --sheet:#fff; --sunk:#f0f1f2; --line:#d4d8db; --ink:#1d2124; --muted:#596066;
+  --band:#454b51; --band-2:#5a6167; --band-fg:#fff; --band-muted:#d6dbdf; --key:#fff; --key-fg:#262b30; --p1:#ffd9a0; --p2:#9fe0c0; --p3:#b9c6ff;
+  --sheet:#f2f3f4; --sunk:#e4e7e9; --line:#d4d8db; --ink:#1d2124; --muted:#596066;
   --action:#cf2e26; --danger:#b8231c; --ok:#17694a; --hatch:#e0e3e5;
-  --o1:#1c6b4a; --o2:#7b2d6b; --o3:#95510a; --o4:#0c6480; --o5:#4a4fb0; --oa:#5a6480; --mini:#b3bcc4;
-  --font:"Atkinson Hyperlegible Next",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --o1:#1f9d63; --o2:#a63d92; --o3:#d9730d; --o4:#0f8bab; --o5:#5f63d8; --oa:#76808f; --mini:#b3bcc4;
+  --font:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif;
   --ease:cubic-bezier(.2,.8,.2,1);
   /* noms attendus par la page de connexion (supabase-shim.js) */
   --head-bg:var(--band); --head-fg:var(--band-fg); --head-muted:var(--band-muted); --surface:var(--sheet); --bg:var(--sunk); --red:var(--action); --slate:var(--link); --link:#33383d; --display:var(--font); --body:var(--font)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --band:#25292d; --band-2:#3a4046; --sheet:#141618; --sunk:#24282b; --line:#42484d; --ink:#f1f3f4; --muted:#b1b9bf;
+  --band:#33383d; --band-2:#474d53; --sheet:#16181a; --sunk:#24282b; --line:#42484d; --ink:#f1f3f4; --muted:#b1b9bf;
   --danger:#ff9087; --ok:#7fd3ac; --hatch:#31363a; --link:#d4dade; --action:#d13a32; --mini:#b3bcc4; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --band:#25292d; --band-2:#3a4046; --sheet:#141618; --sunk:#24282b; --line:#42484d; --ink:#f1f3f4; --muted:#b1b9bf;
+  --band:#33383d; --band-2:#474d53; --sheet:#16181a; --sunk:#24282b; --line:#42484d; --ink:#f1f3f4; --muted:#b1b9bf;
   --danger:#ff9087; --ok:#7fd3ac; --hatch:#31363a; --link:#d4dade; --action:#d13a32; --mini:#b3bcc4; color-scheme:dark}
 :root{padding:0!important;-webkit-text-size-adjust:100%}
 *,*::before,*::after{box-sizing:border-box}
@@ -261,6 +261,118 @@ body.sheet-open{overflow:hidden}
 @media (max-width:379px){.head h2,#mBand h2{font-size:18px}.head small{font-size:14px}.big{font-size:27px}.seg button{padding:0 6px;font-size:14px}.dock .btn{font-size:16px}}
 /* ---------- grand écran ---------- */
 @media (min-width:760px){.sum{grid-template-columns:repeat(5,minmax(0,1fr))}.day .mj{width:40px}}
+/* ================== habillage « verre anthracite » ==================
+   Ce bloc habille l'appli façon iPhone (verre, arrondis, barre flottante) ; la mise en page est au-dessus.
+   Le flou est écrit en toutes lettres : les anciens iPhone ne lisent pas une variable dans -webkit-backdrop-filter. */
+:root{
+  --fill:rgba(110,120,130,.13); --well:rgba(255,255,255,.14); --dash:rgba(60,70,80,.34); --formbg:#f7f8f9; --pause:#e2e5e7;
+  --bar:rgba(255,255,255,.8); --sel:#474e54; --fade:rgba(242,243,244,.96); --glow:rgba(214,74,62,.42); --glass:rgba(255,255,255,.15);
+  --pill:#fff; --pill-fg:#1b1e21; --deep:#2b2f33;
+  --rim:inset 0 1px 0 rgba(255,255,255,.38),inset 0 0 0 .75px rgba(255,255,255,.2);
+  --float:0 0 0 .5px rgba(40,50,60,.12),0 12px 34px -8px rgba(40,50,60,.4); --lift:0 2px 8px rgba(40,50,60,.18);
+  --spring:cubic-bezier(.3,1.35,.5,1); --otf:"Atkinson Hyperlegible Next",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --fill:rgba(255,255,255,.1); --dash:rgba(255,255,255,.36); --formbg:#24272a; --pause:#2b2f32; --bar:rgba(48,52,56,.84); --sel:#5a6268; --fade:rgba(22,24,26,.95);
+  --glow:rgba(190,60,50,.34); --deep:#1d2023; --pill:#e9ebed; --float:0 14px 36px -8px rgba(0,0,0,.7)}}
+:root[data-theme="dark"]{
+  --fill:rgba(255,255,255,.1); --dash:rgba(255,255,255,.36); --formbg:#24272a; --pause:#2b2f32; --bar:rgba(48,52,56,.84); --sel:#5a6268; --fade:rgba(22,24,26,.95);
+  --glow:rgba(190,60,50,.34); --deep:#1d2023; --pill:#e9ebed; --float:0 14px 36px -8px rgba(0,0,0,.7)}
+body{letter-spacing:-.011em}
+h2{letter-spacing:-.025em}
+/* n° d'OT, de série, d'immatriculation : on garde la police aux caractères bien distincts (0/O, 1/l, 8/B) */
+#tOt,#eOt,#oNum,#otNew,#oSerie,#oImmat,#otSearch{font-family:var(--otf)}
+.big,.ttl .tot,.day span,.rail .t,.rail .d,.exp .m,#otList .d{font-variant-numeric:tabular-nums}
+button,.btn{transition:transform .3s var(--spring)}
+button:active,.btn:active,.top button:active,.dock .btn:active{transform:scale(.96)}
+/* bande du haut */
+.top .in{height:64px;gap:7px}
+.top .logo{border-radius:14px;padding:9px 8px}
+.top button,.top button.main{border-radius:99px;background:var(--glass);color:var(--band-fg);box-shadow:var(--rim);font-size:14.5px}
+.top .abar button{padding:0 11px}
+#btnProfil{flex:none;width:44px;padding:0}
+#btnProfil[aria-current="true"]{background:#fff;color:#1b1e21}
+.band{padding-bottom:30px;background:radial-gradient(75% 60% at 100% 62%,var(--glow),transparent 100%),radial-gradient(80% 60% at 0 55%,rgba(150,165,178,.26),transparent 100%),linear-gradient(var(--band),var(--deep))}
+.band>.in{padding-bottom:6px}
+.head{gap:10px;margin:0}
+.big{padding-right:0}
+#mBand .big{font-size:27px}#mBand h2{white-space:nowrap}
+.arr{width:40px;height:40px;border-radius:50%;background:var(--glass);box-shadow:var(--rim)}
+.arr::before{width:9px;height:9px;border-width:0 0 2.5px 2.5px;transform:translateX(2px) rotate(45deg)}
+.arr.nx::before{transform:translateX(-2px) rotate(225deg)}
+.back{min-height:44px;border-radius:99px;background:var(--glass);box-shadow:var(--rim)}
+.days{margin:14px 0 0;gap:3px}
+.day{border-radius:20px;padding:9px 0 10px}
+.day b{font-size:13px}.day em.hv{font-size:12.5px}
+.day .mj{width:24px;border-radius:8px;background:var(--well)}
+.day .mj i{border-radius:4px}
+.day.fer .mj{border:0;background:var(--well);opacity:.5}
+.day.sel{background:rgba(255,255,255,.2);color:#fff;box-shadow:var(--rim),0 8px 20px -8px rgba(0,0,0,.5)}
+.day.sel b,.day.sel .fl{color:#fff}
+.day.sel .mj{background:rgba(255,255,255,.92)}
+.day.sel .mj i.abs{background:repeating-linear-gradient(135deg,#596066 0 2px,transparent 2px 5px)}
+.sum small{font-size:13px}
+.ot-filters,.jump{margin:12px 0 0;padding:3px;border-radius:99px;background:var(--glass)}
+.ot-filters button,.jump button{min-height:44px;border-radius:99px;color:#fff}
+.ot-filters button{font-size:15px}.jump button{font-size:14px;padding:0 9px}
+.ot-filters button[aria-pressed="true"],.jump button[aria-current="true"]{background:var(--pill);color:var(--pill-fg);box-shadow:var(--lift)}
+#otSearch{background:var(--glass);color:#fff;box-shadow:var(--rim)}
+#otSearch::placeholder{color:#e3e6e9}
+#otSearch:focus{border-color:#fff}
+/* feuille arrondie posée sur la bande */
+.sheet{position:relative;margin-top:-26px;border-radius:32px 32px 0 0;background:var(--sheet);padding-top:22px;padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+#otDetail .band{background:var(--band);padding-bottom:10px}
+#otDetail .jumpbar{top:calc(64px + env(safe-area-inset-top,0px))}#otDetail .jumpbar .in{padding-top:0}
+#otDetail .sheet{margin-top:0;border-radius:0}
+.bloc{scroll-margin-top:calc(136px + env(safe-area-inset-top,0px))}
+.bloc+.bloc{border-top:1px solid var(--line);margin:0;padding:24px 0 26px}
+/* journée */
+.rail{gap:5px}
+.rail .t{font-size:14px;font-weight:600;padding:9px 0 3px}
+.rail .c{border-radius:18px;padding:10px 70px 10px 14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+@supports (color:color-mix(in srgb,red,blue)){.rail .c{background:linear-gradient(180deg,color-mix(in srgb,var(--c,var(--oa)) 76%,#222),color-mix(in srgb,var(--c,var(--oa)) 66%,#222))}}
+.rail .c .d{top:10px;right:14px}
+.rail .midi .c{background:var(--pause);color:var(--muted);box-shadow:none}
+.rail .midi .c>span:not(.d){color:var(--muted)}
+.rail .libre .c{background:none;border:1.5px dashed var(--dash);color:var(--muted);box-shadow:none;padding-right:14px}
+/* boutons et champs */
+.btn{border-radius:99px;background:var(--fill)}
+.btn.primary,.btn.rose{background:linear-gradient(180deg,#d8372f,#c22a22);box-shadow:inset 0 1px 0 rgba(255,255,255,.36),inset 0 0 0 .5px rgba(120,0,0,.3),0 8px 20px -6px rgba(203,42,34,.5)}
+.btn.ghost{background:var(--fill);box-shadow:none}
+.btn.warn{background:none}
+.more .btn{padding:10px 12px;font-size:15px}
+input,select,textarea{border-radius:16px;background-color:var(--fill);border-width:1.5px}
+input:focus,select:focus,textarea:focus{background-color:var(--sheet)}
+#otSearch:focus{background:var(--glass)}
+select{-webkit-appearance:none;appearance:none;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 18' fill='none' stroke='%238a9097' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6.5 6 2.5l4 4M2 11.5l4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:10px}
+.od-line select,.co-line select{padding-right:4px;background-image:none}
+.seg,.yn{border-radius:99px;background:var(--fill)}
+.seg button,.yn button{border-radius:99px;min-height:44px}
+.seg button[aria-pressed="true"],.yn button[aria-pressed="true"]{background:var(--sel);color:#fff;box-shadow:var(--lift)}
+.sug button{border-radius:99px;background:var(--fill)}
+.res{border-radius:16px;background:var(--fill)}
+#otList .chip{border-radius:99px}
+.pdf-prev,.ot-preview{border-radius:24px;margin:0;scroll-margin-top:calc(72px + env(safe-area-inset-top,0px))}
+/* fenêtres qui montent du bas */
+.form{border-radius:34px 34px 0 0;background:var(--formbg);padding:6px 20px 0}
+.form .acts{background:var(--formbg)}
+.grab{background-color:var(--dash)}
+.sheet-bg{background:rgba(20,22,24,.5)}
+.toast{border-radius:26px}
+/* barre flottante en verre */
+.nav{left:14px;right:14px;max-width:652px;margin:0 auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));padding:4px;border:0;border-radius:99px;background:var(--bar);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);box-shadow:var(--rim),var(--float)}
+.nav .in{padding:0;max-width:none}
+.nav button{min-height:54px;border-radius:99px;font-size:13px;gap:1px;transition:background .25s,transform .3s var(--spring)}
+.nav button[aria-selected="true"]{background:var(--sel);color:#fff}
+.nav button[aria-selected="true"]::after{display:none}
+.nav .bdg{top:3px}
+.dock{background:none;padding:0;bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.dock .btn{min-height:52px;font-size:17px}
+/* le bas de la feuille s'efface derrière la barre */
+body[data-dock="1"]::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(170px + env(safe-area-inset-bottom,0px));z-index:13;pointer-events:none;background:linear-gradient(transparent,var(--fade) 70%)}
+body.sheet-open::after,body.kb::after{display:none}
+@media (max-width:389px){.top .in{gap:5px}.top .abar button{padding:0 9px}.head{gap:7px}#mBand .big{font-size:22px}#mBand h2{font-size:17px}}
+@media (max-width:339px){.top .abar button{padding:0 6px;font-size:13px}.jump button{padding:0 6px;font-size:13px}.big{font-size:24px}#mBand .big{font-size:19px}#mBand h2{font-size:16px}.ot-filters button{padding:0 8px;font-size:14px}}
+@media (min-width:760px){.day .mj{width:40px}}
 /* icônes dessinées en traits, de la couleur du texte */
 .ic::before{content:"";display:inline-block;flex:none;width:1.15em;height:1.15em;margin-right:.45em;vertical-align:-.2em;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
 .i-eye{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2%2012s3.5-7%2010-7%2010%207%2010%207-3.5%207-10%207S2%2012%202%2012z%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223%22%2F%3E%3C%2Fsvg%3E")}

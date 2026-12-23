@@ -964,3 +964,30 @@ test("fiche OT imprimée : aucune ligne de texte ne dépasse dans la colonne « 
   for (const e of r) { expect(e.n, JSON.stringify(e)).toBeGreaterThan(1); expect(e.reste, JSON.stringify(e)).toBeGreaterThan(0.3); }
   expect(erreurs).toEqual([]);
 });
+
+test("design verre : la barre flottante ne cache jamais la fin de la page, et le texte des blocs reste lisible en clair comme en sombre", async ({ page }) => {
+  const compte = nouveauCompte();
+  const t = (i, a, b) => ({ id: "t" + i, start: a, end: b, ot: "6260" + i, client: "CLIENT " + i });
+  compte.docs.set("j_2026-03-10", { tasks: [t(1, "08:00", "09:00"), t(2, "09:00", "10:00"), t(3, "10:00", "11:00"), t(4, "11:00", "12:00"), t(5, "13:00", "14:00"), { ...t(6, "14:00", "15:00"), ot: "", client: "Atelier" }], hs: [] });
+  await ouvrir(page, compte);
+  for (const colorScheme of ["light", "dark"]) {
+    await page.emulateMedia({ colorScheme });
+    await page.click("#tabH");
+    // contraste du blanc sur chaque bloc (4,5 = minimum conseillé pour lire facilement)
+    const contrastes = await page.locator("#tasks .task:not(.midi) .c").evaluateAll(els => els.map(e => {
+      const cv = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+      const lum = c => { cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); const [r, g, b] = [...cv.getImageData(0, 0, 1, 1).data].map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+      const couleurs = getComputedStyle(e).backgroundImage.match(/color\(srgb [^)]*\)|rgba?\([^)]*\)/g);
+      return Math.min(...couleurs.map(c => 1.05 / (lum(c) + .05)));
+    }));
+    expect(contrastes).toHaveLength(6);
+    for (const c of contrastes) expect(c).toBeGreaterThanOrEqual(4.5);
+    // tout en bas de chaque rubrique, le dernier élément est au-dessus de la barre et du bouton d'ajout
+    for (const [onglet, dernier, barre] of [["#tabH", "#addAbs", "#addTask"], ["#tabF", "#expList", "#scanBox"], ["#tabO", "#otListView .sheet > .hint", "#otListView .dock .btn"], ["#btnProfil", "#accOut", ".nav"]]) {
+      await page.click(onglet);
+      await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+      const d = await page.locator(dernier).boundingBox(), b = await page.locator(barre).boundingBox();
+      expect(d.y + d.height, `${onglet} (${colorScheme})`).toBeLessThanOrEqual(b.y);
+    }
+  }
+});

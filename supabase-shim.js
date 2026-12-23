@@ -48,19 +48,19 @@
     const logo = (document.getElementById("logoImg") || {}).src || "";
     gate.innerHTML = `
       <style>
-        #loginGate{position:fixed;inset:0;z-index:9999;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--band,#33383d);color:var(--ink,#1d2124);font-family:var(--font,system-ui)}
+        #loginGate{position:fixed;inset:0;z-index:9999;overflow-y:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(75% 45% at 100% 22%,var(--glow,transparent),transparent 100%),linear-gradient(var(--band,#454b51),var(--deep,#2b2f33));color:var(--ink,#1d2124);font-family:var(--font,system-ui)}
         #loginGate *{box-sizing:border-box}
         #loginGate .hero{color:#fff;max-width:460px;margin:0 auto;padding:calc(56px + env(safe-area-inset-top,0px)) 24px 28px}
-        #loginGate .logo{display:inline-flex;background:#fff;border-radius:10px;padding:10px 14px}
+        #loginGate .logo{display:inline-flex;background:#fff;border-radius:18px;padding:12px 16px}
         #loginGate .logo img{height:48px;width:auto;display:block}
         #loginGate h1{font-weight:700;font-size:44px;line-height:1;letter-spacing:-.02em;margin:32px 0 10px}
         #loginGate .hero p{margin:0;max-width:320px;color:var(--band-muted,#ced4d9);font-size:18px;line-height:1.4}
-        #loginGate .lg{max-width:420px;margin:0 auto;width:calc(100% - 40px);background:var(--sheet,#fff);border-radius:16px;padding:22px 20px;display:flex;flex-direction:column;gap:16px}
+        #loginGate .lg{max-width:420px;margin:0 auto;width:calc(100% - 40px);background:var(--sheet,#fff);border-radius:32px;padding:26px 22px;display:flex;flex-direction:column;gap:16px}
         #loginGate label{display:flex;flex-direction:column;gap:6px;font-size:15px;font-weight:600;color:var(--ink,#1d2124)}
-        #loginGate input{font:inherit;font-size:17px;font-weight:400;height:54px;padding:0 14px;border:2px solid transparent;border-radius:10px;background:var(--sunk,#f0f1f2);color:var(--ink,#1d2124)}
+        #loginGate input{font:inherit;font-size:17px;font-weight:400;height:54px;padding:0 14px;border:1.5px solid transparent;border-radius:16px;background:var(--sunk,#f0f1f2);color:var(--ink,#1d2124)}
         #loginGate input:focus{outline:0;border-color:var(--link,#33383d)}
-        #loginGate button{font:inherit;font-size:18px;font-weight:600;height:56px;border-radius:12px;border:0;background:none;color:var(--ink,#1d2124);cursor:pointer}
-        #loginGate button.pri{background:var(--action,#cf2e26);color:#fff}
+        #loginGate button{font:inherit;font-size:18px;font-weight:600;height:56px;border-radius:99px;border:0;background:none;color:var(--ink,#1d2124);cursor:pointer}
+        #loginGate button.pri{background:linear-gradient(180deg,#d8372f,#c22a22);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.36),0 8px 20px -6px rgba(203,42,34,.5)}
         #loginGate .lnk{height:44px;font-size:16px;color:var(--link,#33383d);text-decoration:underline;text-underline-offset:3px}
         #loginGate .msg{margin:0;font-size:16px;line-height:1.4;text-align:center}
         #loginGate .msg:empty{display:none}
