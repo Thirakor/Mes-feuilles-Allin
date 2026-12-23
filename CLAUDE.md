@@ -41,9 +41,17 @@ Les deux partagent la même partie « heures » : **une correction faite dans l'
   Police du téléphone (San Francisco sur iPhone) ; Atkinson Hyperlegible Next, embarquée, reste pour les cases n° d'OT, série et immatriculation (0/O, 1/l, 8/B).
 - Journée à l'échelle (`railHtml`, `miniDay`) : hauteur du bloc = durée, une couleur par OT gardée toute la semaine (`weekColors`), atelier en gris,
   la pause midi coupe le bloc en deux (« Suite »), un trou se touche pour être rempli. Miniature de chaque jour dans la bande (7 h → 19 h).
-- Mouvements : la semaine et le jour glissent, la nouvelle intervention s'allume, formulaires (`.form`, frais compris) en feuille qui monte du bas
-  (toucher le fond, Échap ou tirer vers le bas = Annuler). Coupé si le téléphone demande moins d'animations.
+- Mouvements : voir « Animations ». Formulaires (`.form`, frais compris) en feuille qui monte du bas (toucher le fond, Échap ou tirer vers le bas = Annuler).
 - Pas de bandeau d'installation ni de fiche d'installation ici (appli perso, données aussi dans le compte).
+
+## Animations (23 déc. 2026)
+- `animations.css` (durées et courbes, en haut) et `animations.js` : tout ce qui bouge, et rien d'autre. Sans eux, l'appli marche pareil (un test le vérifie).
+  Mouvements gratuits de **transitions.dev** (usage libre ; ne pas y copier les « Pro »), les mêmes que dans Quart d'heure.
+- `Anim.brancher()` entoure `render`, `renderWeek`, `renderMonth`, `renderOT` : photo de l'écran avant, comparaison une seule fois à l'image suivante, puis on anime ce qui a changé.
+  On **va** ailleurs : ça glisse ; on **modifie** : la ligne s'ouvre ou se replie, les totaux tournent (décor posé sur le vrai texte, juste tout de suite).
+- Un formulaire fermé garde `data-ferme` le temps de redescendre ; pour l'appli, il est déjà `hidden`.
+- iPhone : la courbe se pose sur l'image de départ (`jouer`), pas sur l'animation entière, sinon Safari l'ignore.
+- Dans un test qui mesure l'écran : `await auRepos(page)` d'abord.
 
 ## Tests
 ```
