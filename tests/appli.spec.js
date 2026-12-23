@@ -6,7 +6,7 @@ const path = require("path");
 
 const RACINE = path.join(__dirname, "..");
 const ADRESSE = "http://appli.test/";
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".png": "image/png" };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png" };
 
 // Ouvre l'appli. « compte » joue le rôle de Supabase : une simple liste en mémoire.
 // « relais » (facultatif) : faux relais IA. Avec lui, l'appli utilise le vrai supabase-shim.js
@@ -79,7 +79,7 @@ test("connexion : la page s'affiche avec le logo, et refuse un mauvais mot de pa
 
 test("profil : les deux cases de la pause midi sont alignées", async ({ page }) => {
   await ouvrir(page, nouveauCompte());
-  await page.click("#btnProfil");
+  await page.click("#btnProfil"); await auRepos(page);
   const debut = await page.locator("#pMidiS").boundingBox();
   const fin = await page.locator("#pMidiE").boundingBox();
   expect(Math.abs(debut.y - fin.y)).toBeLessThan(1);
@@ -988,10 +988,66 @@ test("design verre : la barre flottante ne cache jamais la fin de la page, et le
     for (const c of contrastes) expect(c).toBeGreaterThanOrEqual(4.5);
     // tout en bas de chaque rubrique, le dernier élément est au-dessus de la barre et du bouton d'ajout
     for (const [onglet, dernier, barre] of [["#tabH", "#addAbs", "#addTask"], ["#tabF", "#expList", "#scanBox"], ["#tabO", "#otListView .sheet > .hint", "#otListView .dock .btn"], ["#btnProfil", "#accOut", ".nav"]]) {
-      await page.click(onglet);
+      await page.click(onglet); await auRepos(page);
       await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
       const d = await page.locator(dernier).boundingBox(), b = await page.locator(barre).boundingBox();
       expect(d.y + d.height, `${onglet} (${colorScheme})`).toBeLessThanOrEqual(b.y);
     }
+  }
+});
+
+test("frais : le nom du mois ne touche jamais le total, même « Septembre » avec plus de 1000 €", async ({ page }) => {
+  const compte = nouveauCompte();
+  compte.docs.set("f_1", { date: "2026-02-04", cat: "divers", ttc: 9, tva: 1 });
+  compte.docs.set("f_2", { date: "2025-12-04", cat: "divers", ttc: 112, tva: 1 });
+  compte.docs.set("f_3", { date: "2025-09-04", cat: "divers", ttc: 1888.88, tva: 1 });
+  await ouvrir(page, compte);
+  await page.click("#tabF");
+  const etat = () => page.evaluate(() => { const r = document.createRange(); r.selectNodeContents(document.getElementById("mTitle")); return { ecart: document.getElementById("sTot").getBoundingClientRect().left - r.getBoundingClientRect().right, taille: document.getElementById("mTitle").style.fontSize, debord: document.documentElement.scrollWidth - innerWidth }; });
+  for (const width of [390, 375, 360, 320]) {
+    await page.setViewportSize({ width, height: 700 });
+    await page.evaluate(() => { month = new Date(2026, 2, 1); renderMonth(); });
+    for (let i = 0; i < 6; i++) { await page.click("#mPrev"); await auRepos(page); const e = await etat(); expect(e.ecart, `${width}, ${i + 1} mois avant`).toBeGreaterThanOrEqual(3); expect(e.debord).toBeLessThanOrEqual(0); if (i === 0 && width === 390) expect(e.taille).toBe(""); }
+  }
+});
+
+/* ---------- animations ---------- */
+const auRepos = async page => { await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); await page.waitForFunction(REPOS); }; // le mouvement commence à l'image suivante
+const REPOS = () => document.getAnimations().every(a => a.effect.getTiming().iterations === Infinity) && !document.querySelector("[data-ferme],[data-fantome],[data-bouge],[data-neuf],[data-anime],.t-digit-group,.coche,main [inert]");
+const JOURNEE = { tasks: [{ id: "a", start: "08:15", end: "10:30", ot: "70111", client: "PREMIER" }, { id: "b", start: "13:00", end: "15:30", ot: "70112", client: "SECOND" }], hs: [] };
+const compteAnime = () => { const c = nouveauCompte(); c.docs.set("j_2026-03-10", structuredClone(JOURNEE)); c.docs.set("f_1", { date: "2026-03-04", cat: "carburant", ttc: 61.2, tva: 10.2 }); return c; };
+
+test("animations : une fois l'écran au repos, tout est exactement comme sans elles", async ({ browser }) => {
+  const vues = [];
+  for (const reducedMotion of ["no-preference", "reduce"]) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: "fr-FR", timezoneId: "Europe/Paris", serviceWorkers: "block", reducedMotion });
+    const erreurs = await ouvrir(page, compteAnime()), l = [];
+    const voir = async () => { await auRepos(page); l.push(await page.evaluate(() => [...document.querySelectorAll("main *:not(option),.nav *")].filter(e => e.offsetParent).map(e => { const r = e.getBoundingClientRect(); return e.tagName + (e.id || e.className) + [r.x, r.y, r.width, r.height].map(v => v.toFixed(1)) + (e.children.length ? "" : e.textContent); }))); };
+    await voir(); await page.click("#tasks .libre"); await page.click("#tSave"); await voir();
+    await page.click("#tasks .task >> nth=0"); await page.click("#tDel"); await page.click("#tDel"); await voir();
+    for (const s of ["#days .day >> nth=0", "#wPrev", "#wToday", "#tabF", "#mPrev", "#mNext"]) { await page.click(s); await voir(); }
+    await page.click("#addForfait"); await page.click("#eSave"); await voir();
+    for (const s of ["#tabO", ".ot-filters button >> nth=2", "#otList .task", ".yn[data-k=devis] button", "#otBack", "#btnProfil", "#tabH"]) { await page.click(s); await voir(); }
+    expect(erreurs).toEqual([]); vues.push(l); await page.close();
+  }
+  vues[0].forEach((v, i) => expect(v, "étape " + (i + 1)).toEqual(vues[1][i]));
+});
+
+test("animations : un double appui n'enregistre ni ne supprime deux fois, et le bon total est écrit tout de suite", async ({ page }) => {
+  const compte = compteAnime(), erreurs = await ouvrir(page, compte);
+  await page.click("#tasks .libre"); await auRepos(page);
+  const b = await page.locator("#tSave").boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
+  await page.mouse.click(x, y); expect(await page.locator("#dTotal").textContent()).toBe("6h15"); await page.mouse.click(x, y);
+  await page.waitForFunction(REPOS); expect(compte.docs.get("j_2026-03-10").tasks).toHaveLength(3);
+  expect(erreurs).toEqual([]);
+});
+
+test("animations : sans animations.js ou sans animations.css, l'appli marche pareil", async ({ browser }) => {
+  for (const absent of ["animations.js", "animations.css"]) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" }), compte = compteAnime();
+    await page.addInitScript(f => new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(n => { if ((n.src || n.href || "").endsWith(f)) { n.type = "bloque"; n.remove(); } }))).observe(document, { childList: true, subtree: true }), absent);
+    const erreurs = await ouvrir(page, compte); await page.evaluate(f => document.querySelectorAll("link,script").forEach(n => (n.src || n.href || "").endsWith(f) && n.remove()), absent);
+    await page.click("#tasks .libre"); await page.click("#tSave"); await expect(page.locator("#taskForm")).toBeHidden();
+    await expect(page.locator("#dTotal")).toHaveText("6h15"); await page.click("#tabF"); await expect(page.locator("#sTot")).toHaveText("61,20 €"); expect(erreurs).toEqual([]); await page.close();
   }
 });

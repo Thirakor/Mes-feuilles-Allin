@@ -1,0 +1,129 @@
+/* Mes feuilles Allin : l'allure de tout ce qui bouge (le déclenchement est dans animations.js).
+   Mouvements, durées et courbes : transitions.dev (Jakub Antalik), usage libre, y compris dans une appli vendue.
+   Sans ce fichier, l'appli s'affiche pareil, sans mouvement. Pour ralentir ou accélérer, tout se règle ici. */
+:root{
+  --ease-smooth-out:cubic-bezier(.22,1,.36,1);
+  --page-slide-dur:250ms;--page-slide-distance:14px; /* changer de rubrique, de semaine, de jour, de mois, ouvrir une fiche */
+  --tabs-dur:250ms; /* la pastille du choix en cours, qui glisse */
+  --sheet-open-dur:400ms;--sheet-close-dur:250ms; /* les formulaires qui montent du bas */
+  --resize-dur:300ms; /* ce qui change de place ou de taille */
+  --rows-enter:300ms;--rows-exit:150ms;--rows-collapse:200ms;--rows-distance:4px;--rows-flash-dur:1200ms; /* une intervention, un frais, une fiche OT */
+  --digit-dur:600ms;--digit-exit-dur:155ms;--digit-enter-delay:50ms;--digit-stagger:40ms;--digit-start-scale:.7;--digit-peak:1.03; /* les chiffres des totaux */
+  --progress-dur:400ms;--progress-stagger:40ms; /* les miniatures des jours et la barre des frais */
+  --stagger-dur:500ms;--stagger-stagger:40ms;--stagger-distance:12px;--stagger-blur:3px; /* ce qui apparaît morceau par morceau */
+  --text-swap-dur:250ms;--text-swap-translate-y:4px;--text-swap-blur:2px; /* un texte remplacé par un autre */
+  --chips-enter:200ms;--chips-scale:.9;--chips-blur:3px; /* un bouton qui arrive */
+  --badge-pop-dur:500ms;--badge-pop-ease:cubic-bezier(.34,1.36,.64,1); /* les pastilles de la barre du bas */
+  --toast-open:350ms;--toast-close:250ms;--toast-distance:16px;--toast-blur:2px;--toast-scale:.97; /* les messages */
+  --shake-distance:6px;--shake-overshoot:4px;--shake-dur:280ms;--error-dur:280ms; /* une erreur */
+  --done-swap:200ms;--done-hold:1300ms;--check-path-dur:500ms;--check-path-delay:80ms; /* la coche */
+  --shimmer-dur:2000ms;--scan-dur:1400ms; /* pendant que Claude lit ou rédige */
+  --reveal-dur:400ms;--reveal-blur:3px;--fill-stagger:90ms;--write-dur:1100ms; /* quand il a fini */
+}
+
+/* Le choix en cours : son fond est un calque à part, qui part de l'ancien choix et glisse jusqu'au nouveau */
+.nav .in,.ot-filters,.jump,.yn,.seg,.days{isolation:isolate}
+.ot-filters button,.jump button,.yn button,.seg button{position:relative}
+.nav button,.ot-filters button,.jump button,.yn button,.seg button{transition:color var(--tabs-dur) var(--ease-smooth-out),transform .3s var(--spring)}
+.nav button::after,.ot-filters button::after,.jump button::after,.yn button::after,.seg button::after,.day.sel::after{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:0;width:100%;border-radius:inherit}
+.nav button::after,.ot-filters button::after,.jump button::after,.yn button::after,.seg button::after{opacity:0;transition:opacity var(--tabs-dur) var(--ease-smooth-out)}
+.nav .in:has([aria-selected=true]) button::after,.yn:has([aria-pressed=true]) button::after,.ot-filters button::after,.jump button::after,.seg button::after{transition:none}
+.nav button[aria-selected=true],.ot-filters button[aria-pressed=true],.jump button[aria-current=true],.yn button[aria-pressed=true],.seg button[aria-pressed=true],.day.sel{background:none;box-shadow:none}
+.nav button[aria-selected=true]::after,.ot-filters button[aria-pressed=true]::after,.jump button[aria-current=true]::after,.yn button[aria-pressed=true]::after,.seg button[aria-pressed=true]::after{display:block;height:auto;opacity:1}
+.nav button::after,.nav button[aria-selected=true]::after{top:0;width:100%;border-radius:inherit;background:var(--sel)}
+.yn button::after,.seg button::after{background:var(--sel);box-shadow:var(--lift)}
+.ot-filters button::after,.jump button::after{background:var(--pill);box-shadow:var(--lift)}
+.day.sel::after{background:rgba(255,255,255,.2);box-shadow:var(--rim),0 8px 20px -8px rgba(0,0,0,.5)}
+
+/* Formulaires et messages : ils montent du bas, et redescendent avant de disparaître (« data-ferme », posé par animations.js) */
+.form[data-ferme],.toast[data-ferme]{transition:none;pointer-events:none}
+.form[hidden][data-ferme],.toast[hidden][data-ferme],.pdf-prev[hidden][data-ferme],.ot-preview[hidden][data-ferme]{display:flex!important}
+.pdf-prev[data-ferme],.ot-preview[data-ferme]{overflow:hidden}
+
+/* La coche d'un message se dessine */
+.toast .ok{animation:t-check-in var(--check-path-dur) var(--badge-pop-ease) backwards}
+.toast .ok path,.coche path{stroke-dasharray:20;stroke-dashoffset:0}
+.toast .ok path{animation:t-check-path var(--check-path-dur) var(--ease-smooth-out) calc(var(--check-path-delay) + 100ms) backwards}
+@keyframes t-check-in{from{opacity:0;scale:.5}}
+@keyframes t-check-path{from{stroke-dashoffset:20}}
+
+/* Une ligne qui s'ouvre ou change de taille : le bloc suit, ses coins restent ronds. Nouvelle ou modifiée, elle s'éclaire un instant. */
+.day .mj i{transform-origin:top}
+.rail>*,.list>*{position:relative}
+[data-bouge]{overflow:hidden;grid-template-rows:minmax(0,1fr)}
+[data-bouge] .c{min-height:0;overflow:hidden}
+.rail [data-neuf] .c::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#fff;opacity:0;pointer-events:none;animation:t-row-flash var(--rows-flash-dur) ease-out var(--retard,0ms)}
+@keyframes t-row-flash{from{opacity:.5}to{opacity:0}}
+.list [data-neuf]::before{content:"";position:absolute;z-index:-1;inset:4px -10px;border-radius:16px;background:var(--fill);opacity:0;pointer-events:none;animation:t-line-flash var(--rows-flash-dur) ease-out var(--retard,0ms)}
+@keyframes t-line-flash{from,30%{opacity:1}to{opacity:0}}
+.list{isolation:isolate}
+
+/* Les totaux : les anciens chiffres sortent, les nouveaux arrivent avec un petit rebond (vers le haut si le total monte, vers le bas s'il baisse).
+   C'est un décor posé sur le vrai texte, caché le temps du mouvement. */
+.head,.ttl,.sum div,.total{position:relative}
+[data-anime],[data-anime] *{color:transparent!important}
+.t-digit-group{--digit-distance:calc(.52em*var(--sens,1));--digit-lift:calc(.125em*var(--sens,1));--digit-blur:max(.067em,.171em - 2.1px);position:absolute;pointer-events:none}
+.t-digit,.t-digit-old{position:absolute;top:0;white-space:pre;will-change:transform,opacity,filter}
+.t-digit-group .t-digit{animation:t-digit-in var(--digit-dur) linear both;animation-delay:calc(var(--digit-stagger)*var(--digit-i,0) + var(--digit-enter-delay) + var(--retard,0ms))}
+.t-digit-group .t-digit-old{animation:t-digit-out var(--digit-exit-dur) linear both;animation-delay:calc(var(--digit-stagger)*var(--digit-i,0) + var(--retard,0ms))}
+.t-digit-group .t-digit[data-same]{animation:none}
+@keyframes t-digit-in{
+  0%{transform:translateY(var(--digit-distance)) scale(var(--digit-start-scale));opacity:0;filter:blur(var(--digit-blur))}
+  5%{transform:translateY(calc(var(--digit-distance)*.941 + var(--digit-lift)*.216)) scale(var(--digit-start-scale));opacity:.059;filter:blur(var(--digit-blur))}
+  10%{transform:translateY(calc(var(--digit-distance)*.755 + var(--digit-lift)*.648)) scale(var(--digit-start-scale));opacity:.245;filter:blur(var(--digit-blur))}
+  15%{transform:translateY(calc(var(--digit-distance)*.475 + var(--digit-lift)*.972)) scale(var(--digit-start-scale));opacity:.525;filter:blur(var(--digit-blur))}
+  20%{transform:translateY(calc(var(--digit-distance)*.206 + var(--digit-lift)*.792)) scale(calc(1 + (var(--digit-start-scale) - 1)*.792));opacity:.794;filter:blur(calc(var(--digit-blur)*.9))}
+  25%{transform:translateY(calc(var(--digit-distance)*.041 + var(--digit-lift)*.392)) scale(calc(1 + (var(--digit-start-scale) - 1)*.392));opacity:.959;filter:blur(calc(var(--digit-blur)*.75))}
+  30%{transform:translateY(calc(var(--digit-lift)*.033)) scale(calc(1 + (var(--digit-start-scale) - 1)*.033));opacity:1;filter:blur(calc(var(--digit-blur)*.6))}
+  35%{transform:translateY(calc(var(--digit-lift)*-.194)) scale(calc(1 + (var(--digit-peak) - 1)*.711));filter:blur(calc(var(--digit-blur)*.45))}
+  40%{transform:translateY(calc(var(--digit-lift)*-.272)) scale(var(--digit-peak));filter:blur(calc(var(--digit-blur)*.3))}
+  45%{transform:translateY(calc(var(--digit-lift)*-.238)) scale(calc(1 + (var(--digit-peak) - 1)*.87));filter:blur(calc(var(--digit-blur)*.15))}
+  50%{transform:translateY(calc(var(--digit-lift)*-.146)) scale(calc(1 + (var(--digit-peak) - 1)*.535));filter:blur(0)}
+  55%{transform:translateY(calc(var(--digit-lift)*-.05)) scale(calc(1 + (var(--digit-peak) - 1)*.183))}
+  60%{transform:translateY(calc(var(--digit-lift)*.019)) scale(calc(1 + (var(--digit-peak) - 1)*-.069))}
+  70%{transform:translateY(calc(var(--digit-lift)*.051)) scale(calc(1 + (var(--digit-peak) - 1)*-.187))}
+  80%{transform:translateY(calc(var(--digit-lift)*.016)) scale(calc(1 + (var(--digit-peak) - 1)*-.057))}
+  90%{transform:translateY(calc(var(--digit-lift)*-.004)) scale(1)}
+  100%{transform:none;opacity:1;filter:blur(0)}
+}
+@keyframes t-digit-out{
+  0%{transform:none;opacity:1;filter:blur(0)}
+  30%{transform:translateY(calc(var(--digit-distance)*-.112)) scale(calc(1 + (var(--digit-start-scale) - 1)*.112));opacity:1;filter:blur(calc(var(--digit-blur)*.112))}
+  50%{transform:translateY(calc(var(--digit-distance)*-.5)) scale(calc(1 + (var(--digit-start-scale) - 1)*.5));opacity:.833;filter:blur(calc(var(--digit-blur)*.5))}
+  70%{transform:translateY(calc(var(--digit-distance)*-.888)) scale(calc(1 + (var(--digit-start-scale) - 1)*.888));opacity:.187;filter:blur(calc(var(--digit-blur)*.888))}
+  100%{transform:translateY(calc(var(--digit-distance)*-1)) scale(var(--digit-start-scale));opacity:0;filter:blur(var(--digit-blur))}
+}
+
+/* PDF parti : une coche se dessine à la place du texte de « Partager », puis le texte revient */
+.top .abar button{position:relative;transition:color var(--done-swap) ease-in-out,transform .3s var(--spring)}
+.top .abar button[data-fait]{color:transparent}
+.coche{position:absolute;inset:0;margin:auto;width:24px;height:24px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0;scale:.6;filter:blur(2px);transition:opacity var(--done-swap) ease-in-out,scale var(--done-swap) ease-in-out,filter var(--done-swap) ease-in-out}
+.coche path{stroke-dashoffset:20}
+[data-fait] .coche{opacity:1;scale:1;filter:blur(0)}
+[data-fait] .coche path{stroke-dashoffset:0;transition:stroke-dashoffset var(--check-path-dur) var(--ease-smooth-out) var(--check-path-delay)}
+
+/* Claude lit un ticket : un trait de lumière balaie la photo et le texte scintille ; puis les cases remplies s'allument l'une après l'autre */
+.preview{position:relative}
+.preview:has(.spin)::after{content:"";position:absolute;left:0;top:calc(50% - 55px);width:84px;height:110px;border-radius:6px;pointer-events:none;background:linear-gradient(transparent,rgba(207,46,38,.32) 46%,#ff5a50 49%,#ff5a50 51%,rgba(207,46,38,.32) 54%,transparent) 0 0/100% 60px no-repeat;animation:t-scan var(--scan-dur) ease-in-out infinite alternate}
+.preview:has(#eImg[hidden])::after{display:none}
+@keyframes t-scan{from{background-position:0 -30px}to{background-position:0 80px}}
+#eStatus:has(.spin){color:transparent;background:linear-gradient(90deg,var(--muted) 40%,var(--ink) 50%,var(--muted) 60%) 100% 0/400% 100%;-webkit-background-clip:text;background-clip:text;animation:t-shimmer var(--shimmer-dur) linear infinite}
+#eStatus .spin{color:var(--muted)}
+@keyframes t-shimmer{from{background-position:100% 0}to{background-position:0 0}}
+[data-lu]{animation:t-lu var(--rows-flash-dur) ease-out var(--retard,0ms) backwards}
+@keyframes t-lu{from,30%{box-shadow:0 0 0 2px var(--ok)}to{box-shadow:0 0 0 2px transparent}}
+
+/* « Mettre au propre » : les notes scintillent pendant la rédaction, puis le texte propre se dévoile de haut en bas */
+textarea[readonly],textarea[data-devoile]{-webkit-text-fill-color:transparent;-webkit-background-clip:text,border-box;background-clip:text,border-box}
+textarea[readonly]{background-image:linear-gradient(100deg,var(--muted) 40%,color-mix(in srgb,var(--muted) 25%,transparent) 50%,var(--muted) 60%),none;background-size:400% 100%,auto;animation:t-shimmer-2 var(--shimmer-dur) linear infinite}
+@keyframes t-shimmer-2{from{background-position:100% 0,0 0}to{background-position:0 0,0 0}}
+textarea[data-devoile]{background-image:linear-gradient(170deg,var(--ink) 33%,transparent 50%),none;background-size:100% 300%,auto;background-position:0 0,0 0;animation:t-devoile var(--write-dur) linear}
+@keyframes t-devoile{from{background-position:0 76%,0 0}to{background-position:0 0,0 0}}
+
+/* Téléphone réglé sur « Réduire les animations » : plus rien ne bouge */
+@media (prefers-reduced-motion:reduce){
+  *,::before,::after{animation:none!important;transition:none!important}
+  .preview:has(.spin)::after{display:none}
+  #eStatus:has(.spin){color:var(--muted);background:none}
+  textarea[readonly],textarea[data-devoile]{-webkit-text-fill-color:currentColor;background-image:none;-webkit-background-clip:border-box;background-clip:border-box}
+}
