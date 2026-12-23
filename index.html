@@ -289,6 +289,8 @@ button:active,.btn:active,.top button:active,.dock .btn:active{transform:scale(.
 .top .logo{border-radius:14px;padding:9px 8px}
 .top button,.top button.main{border-radius:99px;background:var(--glass);color:var(--band-fg);box-shadow:var(--rim);font-size:14.5px}
 .top .abar button{padding:0 11px}
+/* lettres larges (certains Android) : les boutons du haut se resserrent et l'icône rétrécit, le mot reste entier */
+.abar{min-width:0}.top .abar button{flex:0 1 auto;min-width:0}.top .abar button::before{flex:0 1 1.15em;min-width:0}
 #btnProfil{flex:none;width:44px;padding:0}
 #btnProfil[aria-current="true"]{background:#fff;color:#1b1e21}
 .band{padding-bottom:30px;background:radial-gradient(75% 60% at 100% 62%,var(--glow),transparent 100%),radial-gradient(80% 60% at 0 55%,rgba(150,165,178,.26),transparent 100%),linear-gradient(var(--band),var(--deep))}

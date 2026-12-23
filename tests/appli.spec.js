@@ -919,11 +919,15 @@ test("affichage : rien ne dépasse de l'écran, du petit téléphone à l'ordina
   compte.docs.set("j_2026-03-10", { tasks: [{ id: "a", start: "08:15", end: "12:15", ot: "62618", client: "GAEC AU NOM VRAIMENT TRES LONG DE LA VALLEE", mat: "Moissonneuse-batteuse", hs: 90 }], hs: [] });
   compte.docs.set("f_1", { date: "2026-03-04", cat: "divers", ttc: 1261.25, tva: 210.2, commerce: "Quincaillerie de la grande rue" });
   await ouvrir(page, compte);
-  for (const width of [320, 390, 1100]) {
-    await page.setViewportSize({ width, height: 700 });
-    for (const onglet of ["#tabH", "#tabF", "#tabO", "#btnProfil"]) {
-      await page.click(onglet);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${onglet} à ${width}`).toBeLessThanOrEqual(0);
+  // l'écriture est celle du téléphone : on essaie aussi avec des lettres plus larges (certains Android)
+  for (const ecart of ["", "*{letter-spacing:.07em!important}"]) {
+    if (ecart) await page.addStyleTag({ content: ecart });
+    for (const width of [320, 360, 375, 390, 1100]) {
+      await page.setViewportSize({ width, height: 700 });
+      for (const onglet of ["#tabH", "#tabF", "#tabO", "#btnProfil"]) {
+        await page.click(onglet);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${onglet} à ${width}${ecart ? " (lettres larges)" : ""}`).toBeLessThanOrEqual(0);
+      }
     }
   }
   await page.setViewportSize({ width: 390, height: 500 });
