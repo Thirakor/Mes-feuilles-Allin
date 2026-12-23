@@ -996,6 +996,21 @@ test("design verre : la barre flottante ne cache jamais la fin de la page, et le
   }
 });
 
+test("frais : le nom du mois ne touche jamais le total, même « Septembre » avec plus de 1000 €", async ({ page }) => {
+  const compte = nouveauCompte();
+  compte.docs.set("f_1", { date: "2026-02-04", cat: "divers", ttc: 9, tva: 1 });
+  compte.docs.set("f_2", { date: "2025-12-04", cat: "divers", ttc: 112, tva: 1 });
+  compte.docs.set("f_3", { date: "2025-09-04", cat: "divers", ttc: 1888.88, tva: 1 });
+  await ouvrir(page, compte);
+  await page.click("#tabF");
+  const etat = () => page.evaluate(() => { const r = document.createRange(); r.selectNodeContents(document.getElementById("mTitle")); return { ecart: document.getElementById("sTot").getBoundingClientRect().left - r.getBoundingClientRect().right, taille: document.getElementById("mTitle").style.fontSize, debord: document.documentElement.scrollWidth - innerWidth }; });
+  for (const width of [390, 375, 360, 320]) {
+    await page.setViewportSize({ width, height: 700 });
+    await page.evaluate(() => { month = new Date(2026, 2, 1); renderMonth(); });
+    for (let i = 0; i < 6; i++) { await page.click("#mPrev"); await auRepos(page); const e = await etat(); expect(e.ecart, `${width}, ${i + 1} mois avant`).toBeGreaterThanOrEqual(3); expect(e.debord).toBeLessThanOrEqual(0); if (i === 0 && width === 390) expect(e.taille).toBe(""); }
+  }
+});
+
 /* ---------- animations ---------- */
 const auRepos = async page => { await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); await page.waitForFunction(REPOS); }; // le mouvement commence à l'image suivante
 const REPOS = () => document.getAnimations().every(a => a.effect.getTiming().iterations === Infinity) && !document.querySelector("[data-ferme],[data-fantome],[data-bouge],[data-neuf],[data-anime],.t-digit-group,.coche,main [inert]");

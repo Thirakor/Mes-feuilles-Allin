@@ -956,11 +956,16 @@ function renderMonth(){
   L.forEach(e=>{const m=e.cat==="forfait"?15:num(e.ttc);if(e.cat==="repas")rj[e.date]=(rj[e.date]||0)+m;else if(e.cat==="formation")r+=m;else if(e.cat==="forfait")r+=15;else if(e.cat==="carburant")g+=m;else dv+=m;tv+=num(e.tva)});
   for(const k in rj)r+=Math.min(rj[k],15);
   $("sRepas").textContent=eur(r);$("sGaz").textContent=eur(g);$("sDiv").textContent=eur(dv);$("sTva").textContent=eur(tv);$("sNb").textContent=L.length;$("sTot").textContent=eur(r+g+dv)+" €";
+  fitMonth();
   $("sPart").innerHTML=[[r,"var(--p1)"],[g,"var(--p2)"],[dv,"var(--p3)"]].map(([v,c])=>`<i style="flex:${v} 0 0;--c:${c}"></i>`).join("");
   $("expList").innerHTML=L.length?L.map((e,i)=>{const d=parseIso(e.date),meme=i>0&&L[i-1].date===e.date;return `<button type="button" class="exp${meme?" meme":""}" data-id="${esc(e.id)}"><span class="dt">${meme?"":`${d.getDate()}<small>${JOURS[d.getDay()]}</small>`}</span><span class="c"><b><span class="chip" style="--c:${e.cat==="carburant"?"#17794f":e.cat==="peage"||e.cat==="divers"?"#5468c9":"#d9892b"}">${esc(CAT[e.cat]||e.cat)}</span>${esc(e.commerce||"")}</b><span>${[e.ot?"OT "+esc(e.ot):"",esc(e.obs||"")].filter(Boolean).join(", ")}</span></span><span class="m">${eur(e.cat==="forfait"?15:num(e.ttc))} €</span></button>`}).join("")
     :`<p class="empty">Aucun frais ce mois-ci. Prends un ticket en photo : la date, le montant et la TVA se remplissent tout seuls.</p>`;
   $("expList").querySelectorAll(".exp").forEach(b=>b.onclick=()=>openExp(L.find(x=>x.id===b.dataset.id)));
 }
+/* mois au nom long et gros total : les deux se resserrent un peu, juste assez pour ne pas se toucher */
+function fitMonth(){const t=$("mTitle"),n=$("sTot"),L=[t,n];L.forEach(e=>e.style.fontSize="");if(!t.offsetParent)return;
+  const f=L.map(e=>parseFloat(getComputedStyle(e).fontSize));for(let k=.97;k>.6&&t.scrollWidth>t.clientWidth;k-=.03)L.forEach((e,i)=>e.style.fontSize=(f[i]*k).toFixed(1)+"px")}
+window.addEventListener("resize",()=>{if(view==="F")fitMonth()});
 $("mPrev").onclick=()=>{month=new Date(month.getFullYear(),month.getMonth()-1,1);renderMonth()};
 $("mNext").onclick=()=>{month=new Date(month.getFullYear(),month.getMonth()+1,1);renderMonth()};
 
